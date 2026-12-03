@@ -1,0 +1,40 @@
+# Aktualizacje zależności — zasady: docs/BEZPIECZENSTWO_I_AKTUALIZACJE.md
+# Łatki bezpieczeństwa (Dependabot security updates) przychodzą od razu, niezależnie od tego harmonogramu.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /workers/cms # Sveltia CMS Additions (logowanie do panelu)
+      # E1-1: dopisać /apps/web (Astro + Sveltia CMS); E4: /workers/push
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: Europe/Warsaw
+    # Nowe wydania czekają kilka dni, zanim trafią do PR (Sveltia wydaje bardzo często).
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+    groups:
+      drobne:
+        update-types: [minor, patch]
+    labels: [infra]
+    commit-message:
+      prefix: deps
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 3
+    groups:
+      akcje:
+        patterns: ['*']
+    labels: [infra]
+    commit-message:
+      prefix: ci
