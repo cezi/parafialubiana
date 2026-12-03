@@ -18,7 +18,7 @@ for (const p of pages) {
   const title = td.turndown(p.title.rendered).trim();
   const links = [...new Set([...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]))];
   const files = links.filter((u) => /\/wp-content\/uploads\//.test(u));
-  const external = links.filter((u) => /^https?:/.test(u) && !u.startsWith(SITE));
+  const external = links.filter((u) => /^https?:/.test(u) && new URL(u).hostname !== new URL(SITE).hostname);
   writeFileSync(`wp/pages/${p.slug}.md`, `---\ntitle: ${JSON.stringify(title)}\nsource: ${p.link}\nmodified: ${p.modified}\n---\n\n${md}\n`);
   manifest.push({ slug: p.slug, title, source: p.link, modified: p.modified, chars: md.length, files, external });
 }
