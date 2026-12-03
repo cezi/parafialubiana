@@ -10,7 +10,10 @@ test('strona startowa: tytuł, język, kontakt, brak błędów w konsoli', async
   await page.goto('/');
   await expect(page).toHaveTitle(/Parafia św\. Maksymiliana Marii Kolbego/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
-  await expect(page.getByRole('link', { name: '511 164 621' })).toHaveAttribute('href', 'tel:+48511164621');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: '511 164 621' })).toHaveAttribute(
+    'href',
+    'tel:+48511164621',
+  );
   expect(bledy).toEqual([]);
 });
 

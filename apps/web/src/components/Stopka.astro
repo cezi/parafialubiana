@@ -1,0 +1,108 @@
+---
+// Stopka (prototyp: 4 kolumny na komputerze). „Aplikacja parafii” z przyciskiem instalacji — E3-3.
+import { PARAFIA } from '../dane/parafia';
+import { STOPKA_LINKI } from '../lib/nawigacja';
+
+const rok = new Date().getFullYear();
+---
+
+<footer class="stopka">
+  <div class="stopka__siatka kontener">
+    <div class="stopka__kolumna">
+      <p class="stopka__tytul">{PARAFIA.nazwa}</p>
+      <address>
+        {PARAFIA.adres.ulica}, {PARAFIA.adres.kodMiasto}
+        <br />
+        {PARAFIA.diecezja}
+      </address>
+    </div>
+
+    <div class="stopka__kolumna">
+      <p class="stopka__tytul">Kontakt</p>
+      <p>
+        tel. <a href={PARAFIA.telefonStacjonarny.href}>{PARAFIA.telefonStacjonarny.wyswietlany}</a>
+        {' · '}
+        <a href={PARAFIA.telefonKomorkowy.href}>{PARAFIA.telefonKomorkowy.wyswietlany}</a>
+        <br />
+        <a href={`mailto:${PARAFIA.email}`}>{PARAFIA.email}</a>
+      </p>
+    </div>
+
+    <div class="stopka__kolumna">
+      <p class="stopka__tytul">Ofiary na rzecz parafii</p>
+      <p>
+        {PARAFIA.bank}
+        <br />
+        <span class="stopka__konto">{PARAFIA.kontoPLN}</span>
+      </p>
+    </div>
+
+    <nav class="stopka__kolumna" aria-label="Stopka">
+      <ul class="stopka__linki">
+        {STOPKA_LINKI.map((l) => (
+          <li>
+            <a href={l.href}>{l.etykieta}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <p class="stopka__prawa kontener">
+    © {rok} {PARAFIA.nazwa} w {PARAFIA.miejscowoscMiejscownik}
+  </p>
+</footer>
+
+<style>
+  .stopka {
+    margin-top: var(--odstep-10);
+    padding-block: var(--odstep-6);
+    border-top: 1px solid var(--kolor-linia);
+    font-size: var(--tekst-drobny);
+    line-height: 1.6;
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .stopka__siatka {
+    display: grid;
+    gap: var(--odstep-5);
+    grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  }
+
+  .stopka__tytul {
+    margin: 0 0 var(--odstep-1);
+    font-family: var(--font-szeryf);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--kolor-tekst);
+  }
+
+  .stopka p,
+  .stopka address {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .stopka__konto {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stopka__linki {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stopka__linki a,
+  .stopka a {
+    display: inline-block;
+    min-height: 1.5rem;
+  }
+
+  .stopka__prawa {
+    margin-top: var(--odstep-6);
+  }
+</style>

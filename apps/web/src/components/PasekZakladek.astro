@@ -1,0 +1,71 @@
+---
+// Dolny pasek zakładek — tylko na telefonie i tablecie (prototyp: Start · Ogłoszenia · Intencje · Terminarz · Parafia).
+import { ZAKLADKI, aktywnaWMenu } from '../lib/nawigacja';
+import Ikona from './Ikona.astro';
+
+const sciezka = Astro.url.pathname;
+const aktywna = aktywnaWMenu(ZAKLADKI, sciezka);
+---
+
+<nav class="zakladki" aria-label="Zakładki">
+  <ul class="zakladki__lista">
+    {ZAKLADKI.map((z) => (
+      <li>
+        <a
+          href={z.href}
+          class="zakladki__link"
+          aria-current={aktywna === z.href ? (sciezka === z.href ? 'page' : 'true') : undefined}
+        >
+          {z.ikona && <Ikona nazwa={z.ikona} />}
+          <span>{z.etykieta}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .zakladki {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    padding: var(--odstep-2) var(--odstep-1) calc(var(--odstep-2) + env(safe-area-inset-bottom));
+    background: var(--kolor-powierzchnia);
+    border-radius: var(--promien-karta) var(--promien-karta) 0 0;
+    box-shadow: 0 -1px 12px rgb(42 36 32 / 10%);
+  }
+
+  .zakladki__lista {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 0 auto;
+    padding: 0;
+    max-width: 32rem;
+    list-style: none;
+  }
+
+  .zakladki__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-height: 3rem;
+    padding: var(--odstep-1) 2px;
+    border-radius: var(--promien-maly);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--kolor-tekst-drugorzedny);
+    text-decoration: none;
+  }
+
+  .zakladki__link[aria-current] {
+    color: var(--kolor-akcent);
+    font-weight: 600;
+  }
+
+  @media (min-width: 60rem) {
+    .zakladki {
+      display: none;
+    }
+  }
+</style>

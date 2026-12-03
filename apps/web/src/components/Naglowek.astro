@@ -1,0 +1,219 @@
+---
+// Nagłówek. Telefon: marka + „Zadzwoń”/„Napisz” na każdej stronie (ankieta: kontakt na 1. ekranie).
+// Komputer: marka + „Ochrona dzieci i młodzieży” + menu główne (prototyp, kierunek „Tradycja”).
+import { Image } from 'astro:assets';
+import patron from '../assets/patron.png';
+import { PARAFIA } from '../dane/parafia';
+import { MENU_GLOWNE, OCHRONA_DZIECI, aktywnaWMenu } from '../lib/nawigacja';
+import Ikona from './Ikona.astro';
+
+const sciezka = Astro.url.pathname;
+const aktywna = aktywnaWMenu(MENU_GLOWNE, sciezka);
+---
+
+<header class="naglowek">
+  <div class="naglowek__gora kontener">
+    <a href="/" class="marka" aria-label={`${PARAFIA.nazwa}, ${PARAFIA.miejscowosc} — strona główna`}>
+      <Image src={patron} alt="" width={56} height={56} densities={[1, 2]} class="marka__awatar" />
+      <span class="marka__tekst">
+        <span class="marka__nazwa">{PARAFIA.nazwaKrotka}</span>
+        <span class="marka__miejsce">
+          {PARAFIA.miejscowosc}, {PARAFIA.diecezja}
+        </span>
+      </span>
+    </a>
+
+    <div class="szybki-kontakt">
+      <a href={PARAFIA.telefonKomorkowy.href} class="szybki-kontakt__link">
+        <Ikona nazwa="telefon" />
+        <span>Zadzwoń</span>
+        <span class="sr-only">do parafii: {PARAFIA.telefonKomorkowy.wyswietlany}</span>
+      </a>
+      <a href={`mailto:${PARAFIA.email}`} class="szybki-kontakt__link">
+        <Ikona nazwa="poczta" />
+        <span>Napisz</span>
+        <span class="sr-only">e-mail do parafii: {PARAFIA.email}</span>
+      </a>
+    </div>
+
+    <a href={OCHRONA_DZIECI.href} class="przycisk-ochrona">
+      {OCHRONA_DZIECI.etykieta}
+    </a>
+  </div>
+
+  <nav class="menu kontener" aria-label="Menu główne">
+    <ul class="menu__lista">
+      {MENU_GLOWNE.map((p) => (
+        <li>
+          <a
+            href={p.href}
+            class="menu__link"
+            aria-current={aktywna === p.href ? (sciezka === p.href ? 'page' : 'true') : undefined}
+          >
+            {p.etykieta}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .naglowek {
+    padding-top: var(--odstep-3);
+  }
+
+  .naglowek__gora {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--odstep-3) var(--odstep-5);
+  }
+
+  .marka {
+    display: flex;
+    align-items: center;
+    gap: var(--odstep-3);
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .marka__awatar {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: var(--pierscien-fokusu);
+  }
+
+  .marka__tekst {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .marka__nazwa {
+    font-family: var(--font-szeryf);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+
+  .marka__miejsce {
+    font-size: var(--tekst-drobny);
+    font-weight: 500;
+    color: var(--kolor-akcent);
+  }
+
+  .szybki-kontakt {
+    display: flex;
+    gap: var(--odstep-1);
+    flex: none;
+  }
+
+  .szybki-kontakt__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: var(--cel-dotyku);
+    min-height: var(--cel-dotyku);
+    padding: var(--odstep-1) var(--odstep-2);
+    border-radius: var(--promien-maly);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--kolor-akcent);
+  }
+
+  .szybki-kontakt__link:first-child {
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+  }
+
+  .przycisk-ochrona,
+  .menu {
+    display: none;
+  }
+
+  @media (min-width: 60rem) {
+    .naglowek {
+      padding-top: var(--odstep-5);
+    }
+
+    .marka__awatar {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+
+    .marka__nazwa {
+      font-size: 1.6875rem;
+    }
+
+    .szybki-kontakt {
+      display: none;
+    }
+
+    .przycisk-ochrona {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--cel-dotyku);
+      padding: var(--odstep-2) var(--odstep-4);
+      border: 1.5px solid var(--kolor-akcent);
+      border-radius: var(--promien-pigulka);
+      font-size: var(--tekst-ui);
+      font-weight: 600;
+      color: var(--kolor-akcent);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .przycisk-ochrona:hover {
+      background: var(--kolor-akcent);
+      color: var(--kolor-na-akcencie);
+    }
+
+    .menu {
+      display: block;
+      margin-top: var(--odstep-4);
+    }
+
+    .menu__lista {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin: 0;
+      padding: 5px;
+      list-style: none;
+      background: var(--kolor-powierzchnia);
+      border-radius: var(--promien-pigulka);
+      box-shadow: var(--cien-karta);
+    }
+
+    .menu__link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.5rem;
+      padding: var(--odstep-2) var(--odstep-4);
+      border-radius: var(--promien-pigulka);
+      font-size: var(--tekst-ui);
+      font-weight: 500;
+      color: var(--kolor-tekst);
+      text-decoration: none;
+    }
+
+    .menu__link:hover {
+      background: var(--kolor-powierzchnia-2);
+      color: var(--kolor-tekst);
+    }
+
+    .menu__link[aria-current] {
+      background: var(--kolor-akcent);
+      color: var(--kolor-na-akcencie);
+    }
+  }
+</style>
