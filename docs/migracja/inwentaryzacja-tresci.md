@@ -34,7 +34,7 @@ Pliki osadzone w stronach: `2024/07/ochrona-dzieci-300x232.jpg` (grafika diecezj
 | Konta | Bank Millennium PLN 31 1160 2202 0000 0006 4220 4848 · EUR 22 1160 2202 0000 0007 2309 7420, dopisek „na cele kultu religijnego” | |
 | Msze | niedziele 8:30, 11:00, 15:00 · dni powszednie 18:00 | zgodne z prototypem |
 | Kancelaria | dni powszednie po każdej Mszy; w nagłych sprawach o każdej porze; w niedzielę tylko pilne | regulamin cmentarza mówi „po wieczornej Mszy” — to samo |
-| Cmentarz | 1.04–30.09: 7:00–22:00 · pozostałe: 8:00–zmrok · 35 zł/rok (placowe i pokładne) | wyszukiwarka grobów: mogily.pl/lubiana |
+| Cmentarz | **bez godzin i opłat na stronie** (parafia, 25.11: cmentarz otwarty cały czas) | wyszukiwarka grobów: mogily.pl/lubiana; regulamin zostaje |
 | Ochrona dzieci | osoba pierwszego kontaktu wg WP (imię, nazwisko, telefon) | **potwierdzić aktualność** (strona z 2024 r.) |
 
 ## 3. Przekierowania (301) ze starych adresów

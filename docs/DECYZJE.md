@@ -194,6 +194,8 @@ Opcje:
 **Rekomendacja:** kontakt, ochrona dzieci, Duszpasterze, biuletyn, cmentarz — w MVP. **Nekrologi — w MVP, jeśli zlecający potwierdzi zasady** (to realna potrzeba i dobry powód do push). **Kronika — faza 2** (razem z galerią).
 **Decyzja (2026-11-19): nekrologi i kronika parafii — robimy (MVP).** Zasady publikacji nekrologów do potwierdzenia z parafią. Uwaga: wykracza poza pierwotny zakres wyceny — ewentualny aneks.
 
+**Zasady nekrologów (parafia, 2026-11-25):** publikacja zawsze, chyba że rodzina sobie nie życzy; dane: imię i nazwisko, wiek, data śmierci, termin i miejsce pogrzebu, termin różańca, miejsce pochówku (bez zdjęcia); widoczne 7 dni; powiadomienie push — decyzja przy każdym nekrologu. Kronikę prowadzi Ksiądz Proboszcz; parafia prosi o wzór zgody rodziców (E2-10). Szczegóły: [migracja/odpowiedzi-parafii-2026-11-25.md](migracja/odpowiedzi-parafii-2026-11-25.md).
+
 ---
 
 ### D-12. Wersja sklepowa (Google Play / App Store)
