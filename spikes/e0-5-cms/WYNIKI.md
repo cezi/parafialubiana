@@ -40,4 +40,4 @@ D-04 zakładało `sveltia-cms-auth` (logowanie przez konto GitHub). 25.11.2026 a
 ## Sprzątanie po Etapie 0
 
 - ✅ 2026-12-03: usunięte Worker `pl-cms-spike`, gałąź `spike/e0-5-cms`, konto `redaktor-test`.
-- Worker `parafialubiana-cms` i GitHub App **zostają** (produkcja). Konto `redaktor-test` usunąć przed szkoleniem.
+- Worker `parafialubiana-cms` i GitHub App **zostają** (produkcja).
