@@ -1,0 +1,42 @@
+// Daty i godziny parafii zawsze w strefie Europe/Warsaw — niezależnie od strefy serwera budującego (UTC w CI)
+// i przeglądarki. Treści w CMS zapisujemy w czasie lokalnym („2026-11-29”, „09:00”), harmonogram powiadomień w UTC.
+
+export const STREFA = 'Europe/Warsaw';
+
+const DATA_DLUGA = new Intl.DateTimeFormat('pl-PL', {
+  timeZone: STREFA,
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const PRZESUNIECIE = new Intl.DateTimeFormat('en-US', { timeZone: STREFA, timeZoneName: 'longOffset' });
+
+/** „niedziela, 29 listopada 2026” */
+export function formatujDate(chwila: Date): string {
+  return DATA_DLUGA.format(chwila);
+}
+
+/** Przesunięcie strefy Europe/Warsaw względem UTC w minutach dla danej chwili (60 zimą, 120 latem). */
+export function przesuniecieMinuty(chwila: Date): number {
+  const nazwa = PRZESUNIECIE.formatToParts(chwila).find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
+  const m = /GMT([+-])(\d{2}):(\d{2})/.exec(nazwa);
+  if (!m) return 0;
+  const [, znak, hh, mm] = m;
+  return (znak === '-' ? -1 : 1) * (Number(hh) * 60 + Number(mm));
+}
+
+/**
+ * Czas lokalny parafii („2026-11-29”, „09:00”) → chwila UTC.
+ * Godzina nieistniejąca (zmiana na czas letni, np. 2:30) przesuwa się o godzinę do przodu.
+ */
+export function lokalnyDoUTC(data: string, godzina = '00:00'): Date {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
+  const g = /^(\d{1,2}):(\d{2})$/.exec(godzina);
+  if (!d || !g) throw new Error(`Nieprawidłowa data lub godzina: ${data} ${godzina}`);
+  const jakUTC = Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]), Number(g[1]), Number(g[2]));
+  // Dwa przybliżenia: przesunięcie zależy od wyniku, którego szukamy.
+  const pierwsze = jakUTC - przesuniecieMinuty(new Date(jakUTC)) * 60_000;
+  return new Date(jakUTC - przesuniecieMinuty(new Date(pierwsze)) * 60_000);
+}

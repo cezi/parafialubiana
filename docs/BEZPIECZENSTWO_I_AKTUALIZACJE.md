@@ -35,7 +35,7 @@ Wersje są przypięte dokładnie (bez `^`), pliki `package-lock.json` są w repo
 | GitHub App panelu zainstalowana tylko na tym repozytorium | ✅ E0-5 |
 | MFA na kontach GitHub i Cloudflare właściciela | ✅ potwierdzone 2026-12-03 |
 | Token wdrożeniowy Cloudflare w środowisku GitHub `production` (dostępny tylko z `main`) | ⏳ E1-5 |
-| Minimalne uprawnienia (`permissions:`) w każdym workflow | ⏳ standard od E1-1 |
+| Minimalne uprawnienia (`permissions:`) w każdym workflow | ✅ od E1-1 (`ci.yml`: tylko odczyt, checkout bez zapisanych poświadczeń) |
 | Content Security Policy dla strony i `/admin/` | ⏳ E1-5 / E2-2 |
 
 ## 3. Sekrety

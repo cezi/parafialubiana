@@ -1,0 +1,73 @@
+name: CI — strona (apps/web)
+
+on:
+  pull_request:
+    paths:
+      - apps/web/**
+      - .github/workflows/ci.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - .github/workflows/ci.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/web
+
+jobs:
+  sprawdzenie:
+    name: Lint, typy, testy, build, E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint (ESLint + reguły dostępności)
+        run: npm run lint
+
+      - name: Formatowanie (Prettier)
+        run: npm run format:check
+
+      - name: Typy (astro check)
+        run: npm run check
+
+      - name: Testy jednostkowe (Vitest)
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      - name: Przeglądarka do testów E2E
+        run: npx playwright install --with-deps chromium
+
+      - name: Testy E2E (Playwright — komputer i telefon)
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+
+      - name: Raport E2E przy błędzie
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
