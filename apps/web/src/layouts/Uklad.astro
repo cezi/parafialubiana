@@ -1,9 +1,12 @@
 ---
-// Bazowy układ strony. Pełny nagłówek, nawigacja i stopka — E1-3.
+// Bazowy układ strony: link „Przejdź do treści”, nagłówek, treść, stopka, pasek zakładek (telefon).
 // Fonty hostowane razem ze stroną (Fontsource, tylko oś grubości) — bez Google Fonts.
 import '@fontsource-variable/eb-garamond/wght.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import '../styles/baza.css';
+import Naglowek from '../components/Naglowek.astro';
+import PasekZakladek from '../components/PasekZakladek.astro';
+import Stopka from '../components/Stopka.astro';
 
 interface Props {
   tytul?: string;
@@ -20,13 +23,70 @@ const pelnyTytul = tytul ? `${tytul} — ${NAZWA}` : NAZWA;
 <html lang="pl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={opis} />
-    <meta name="theme-color" content="#8a2e2a" />
+    <meta name="theme-color" content="#efe8db" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{pelnyTytul}</title>
   </head>
   <body>
-    <slot />
+    <a href="#tresc" class="przejdz-do-tresci">
+      Przejdź do treści
+    </a>
+    <Naglowek />
+    <main id="tresc" class="tresc kontener" tabindex="-1">
+      <slot />
+    </main>
+    <Stopka />
+    <PasekZakladek />
   </body>
 </html>
+
+<style is:global>
+  .kontener {
+    width: 100%;
+    max-width: var(--szerokosc-max);
+    margin-inline: auto;
+    padding-inline: max(var(--odstep-4), env(safe-area-inset-left));
+  }
+
+  .tresc {
+    padding-top: var(--odstep-6);
+  }
+
+  .tresc:focus {
+    outline: none;
+  }
+
+  /* Miejsce na dolny pasek zakładek na telefonie */
+  body {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  .przejdz-do-tresci {
+    position: absolute;
+    left: var(--odstep-4);
+    top: -100%;
+    z-index: 20;
+    padding: var(--odstep-2) var(--odstep-4);
+    border-radius: var(--promien-maly);
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+    font-weight: 600;
+  }
+
+  .przejdz-do-tresci:focus {
+    top: var(--odstep-2);
+    color: var(--kolor-na-akcencie);
+  }
+
+  @media (min-width: 60rem) {
+    .kontener {
+      padding-inline: var(--odstep-10);
+    }
+
+    body {
+      padding-bottom: 0;
+    }
+  }
+</style>

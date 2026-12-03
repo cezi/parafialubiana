@@ -1,0 +1,30 @@
+---
+// Tymczasowe strony „w przygotowaniu” dla adresów z nawigacji, które powstaną w Etapie 2.
+// Strona dodana w src/pages/ (np. ogloszenia/index.astro) ma pierwszeństwo przed tą trasą.
+import type { GetStaticPaths } from 'astro';
+import Uklad from '../layouts/Uklad.astro';
+import { DZIAL_PARAFIA, PARAFIA_HUB, etykietaDla, wszystkieAdresy } from '../lib/nawigacja';
+
+export const getStaticPaths = (() =>
+  wszystkieAdresy()
+    .filter((a) => a !== '/')
+    .map((a) => ({ params: { wkrotce: a.replace(/^\/|\/$/g, '') } }))) satisfies GetStaticPaths;
+
+const sciezka = Astro.url.pathname;
+const tytul = etykietaDla(sciezka) ?? 'Strona w przygotowaniu';
+---
+
+<Uklad tytul={tytul}>
+  <h1>{tytul}</h1>
+  {sciezka === PARAFIA_HUB.href ? (
+    <ul>
+      {DZIAL_PARAFIA.map((p) => (
+        <li>
+          <a href={p.href}>{p.etykieta}</a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p>Ta część nowej strony jest w przygotowaniu.</p>
+  )}
+</Uklad>

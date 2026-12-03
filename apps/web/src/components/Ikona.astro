@@ -1,0 +1,39 @@
+---
+// Proste ikony liniowe (24×24, kolor z currentColor). Dekoracyjne — etykieta zawsze obok w tekście.
+type Nazwa = 'start' | 'ogloszenia' | 'intencje' | 'terminarz' | 'parafia' | 'telefon' | 'poczta';
+
+interface Props {
+  nazwa: Nazwa;
+  rozmiar?: number;
+}
+
+const { nazwa, rozmiar = 22 } = Astro.props;
+
+const SCIEZKI: Record<Nazwa, string[]> = {
+  start: ['M3 10.5 12 3l9 7.5', 'M5 9v11h5v-6h4v6h5V9'],
+  ogloszenia: ['M5 3h10l4 4v14H5z', 'M15 3v4h4', 'M8 11h8', 'M8 15h8', 'M8 19h5'],
+  intencje: ['M12 3c1.5 2 2.5 3.4 2.5 5a2.5 2.5 0 0 1-5 0c0-1.6 1-3 2.5-5z', 'M9 12h6v9H9z', 'M6 21h12'],
+  terminarz: ['M4 6h16v15H4z', 'M4 10h16', 'M8 3v5', 'M16 3v5', 'M8 14h3', 'M13 14h3', 'M8 17h3'],
+  parafia: ['M12 2v4', 'M10 4h4', 'M12 6l6 5v10H6V11z', 'M10 21v-5h4v5', 'M3 21h18'],
+  telefon: ['M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'],
+  poczta: ['M3 6h18v12H3z', 'M3 7l9 6 9-6'],
+};
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={rozmiar}
+  height={rozmiar}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {SCIEZKI[nazwa].map((d) => (
+    <path d={d} />
+  ))}
+</svg>
