@@ -1,0 +1,96 @@
+---
+// Ogłoszenia jednego tygodnia: data, niedziela, numerowane punkty z tematami (pigułki-linki do stron tematów).
+// Na stronie tematu: tylko wybrane punkty (zachowana numeracja) + link do pełnych ogłoszeń.
+import { dataKrotka, type Punkt, type Temat, type Tydzien } from '../lib/tematy';
+import Karta from './Karta.astro';
+import Pigulka from './Pigulka.astro';
+
+interface Props {
+  tydzien: Tydzien;
+  tematy: Temat[];
+  bazowyAdres: string; // np. '/ogloszenia/'
+  punkty?: { numer: number; punkt: Punkt }[]; // podzbiór (strona tematu)
+  aktywnyTemat?: string;
+}
+
+const { tydzien, tematy, bazowyAdres, punkty, aktywnyTemat } = Astro.props;
+const lista = punkty ?? tydzien.punkty.map((punkt, i) => ({ numer: i + 1, punkt }));
+const nazwa = (slug: string) => tematy.find((t) => t.slug === slug)?.nazwa;
+const kotwica = `tydzien-${tydzien.data}`;
+---
+
+<Karta element="article" class="tydzien">
+  <Pigulka>{dataKrotka(tydzien.data)}</Pigulka>
+  <h2 id={punkty ? undefined : kotwica} class="tydzien__tytul">
+    {tydzien.tytul}
+  </h2>
+  <ol class="punkty">
+    {lista.map(({ numer, punkt }) => (
+      <li class="punkt" value={numer}>
+        <p class="punkt__tresc">{punkt.tresc}</p>
+        {punkt.tematy && punkt.tematy.length > 0 && (
+          <ul class="punkt__tematy" aria-label="Tematy">
+            {punkt.tematy
+              .filter((s) => nazwa(s))
+              .map((s) => (
+                <li>
+                  <Pigulka href={`${bazowyAdres}temat/${s}/`} wariant="obrys" aktywna={s === aktywnyTemat}>
+                    {nazwa(s)}
+                  </Pigulka>
+                </li>
+              ))}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ol>
+  {punkty && (
+    <a href={`${bazowyAdres}#${kotwica}`} class="tydzien__calosc">
+      Całe ogłoszenia z {dataKrotka(tydzien.data)} <span aria-hidden="true">→</span>
+    </a>
+  )}
+</Karta>
+
+<style>
+  .tydzien__tytul {
+    margin: 0;
+    font-size: var(--tekst-h3);
+    font-weight: 600;
+    scroll-margin-top: var(--odstep-4);
+  }
+
+  .punkty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+    margin: 0;
+    padding-left: 1.5rem;
+  }
+
+  .punkt::marker {
+    font-weight: 600;
+    color: var(--kolor-akcent);
+  }
+
+  .punkt__tresc {
+    margin: 0;
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-tresc);
+    line-height: var(--wiersz-tresc);
+  }
+
+  .punkt__tematy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-1);
+    margin: var(--odstep-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tydzien__calosc {
+    align-self: flex-start;
+    font-size: var(--tekst-drobny);
+    font-weight: 600;
+  }
+</style>

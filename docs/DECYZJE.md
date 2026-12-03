@@ -244,6 +244,21 @@ Opcje:
 
 ---
 
+### D-15. Filtrowanie ogłoszeń po tematach (prośba Proboszcza, 2026-12-03)
+
+Model ogłoszeń: 1 plik na tydzień z listą punktów (D-09) — temat dostaje **każdy punkt**, nie cały tydzień.
+
+| | **A. Strony tematyczne** | B. Filtr w przeglądarce | C. Wyszukiwarka pełnotekstowa |
+|---|---|---|---|
+| Działanie | pigułki tematów na `/ogloszenia/` → statyczne strony `/ogloszenia/temat/<slug>/` z punktami z kolejnych tygodni | jedna strona, filtrowanie skryptem | szukanie słów w archiwum |
+| Praca redaktora | zaznaczenie tematów przy punktach (~1–2 min/tydz.), nieobowiązkowe | jw. | brak |
+| Plusy | bez JS, offline w PWA, SEO | jedna strona | brak pracy |
+| Minusy | punkty bez tematu tylko w pełnych ogłoszeniach | ładuje całe archiwum | słowa zamiast tematów; CSP `wasm-unsafe-eval` |
+
+**Decyzja (2026-12-03): A.** Stała lista tematów edytowana przez redaktora w panelu; punkty przechowują stały identyfikator tematu (zmiana nazwy nie gubi przypisań). Lista startowa do akceptacji parafii: formularz [parafia_lubiana_formularz_tematy.gs](parafia_lubiana_formularz_tematy.gs). Wersja poglądowa: `/wzornik/ogloszenia/`. Później możliwe subskrypcje powiadomień wg tematów (F2-3). Zadanie: **E2-11**.
+
+---
+
 ## Podsumowanie rekomendacji (stan sprzed decyzji — wybory powyżej przy każdej decyzji)
 
 | ID | Temat | Rekomendacja |

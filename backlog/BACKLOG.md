@@ -20,6 +20,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | D-12 | Tylko PWA (bez sklepów) | decyzja | done | #12 |
 | D-13 | Repo publiczne, CSV z ankiety poza repo | decyzja, infra | done | #13 |
 | D-14 | Bez e-mail i SMS — tylko Web Push | decyzja, push | done | #14 |
+| D-15 | Filtrowanie ogłoszeń po tematach: wariant A (strony tematyczne) | decyzja, cms | done | |
 
 ## Etap 0 — Przygotowanie i spike'i
 
@@ -58,6 +59,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E2-8 | SEO | frontend | todo | #34 |
 | E2-9 | Kronika parafii | frontend, cms | todo | #35 |
 | E2-10 | Wzór pisemnej zgody rodziców na publikację zdjęć dzieci | cms | todo | #68 |
+| E2-11 | Tematy ogłoszeń: lista w panelu, filtry, strony tematów | frontend, cms | todo | |
 
 ## Etap 3 — PWA
 

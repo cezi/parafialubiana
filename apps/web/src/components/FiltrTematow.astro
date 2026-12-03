@@ -1,0 +1,55 @@
+---
+// Filtry tematów ogłoszeń: „Wszystkie” + tematy z liczbą punktów; każda pigułka to link do strony tematu.
+import type { Temat } from '../lib/tematy';
+import Pigulka from './Pigulka.astro';
+
+interface Props {
+  tematy: (Temat & { liczba: number })[];
+  aktywny?: string; // slug; brak = „Wszystkie”
+  bazowyAdres: string; // np. '/ogloszenia/'
+}
+
+const { tematy, aktywny, bazowyAdres } = Astro.props;
+---
+
+<nav class="filtr" aria-label="Tematy ogłoszeń">
+  <ul class="filtr__lista">
+    <li>
+      <Pigulka href={bazowyAdres} wariant="obrys" aktywna={!aktywny}>
+        Wszystkie
+      </Pigulka>
+    </li>
+    {tematy.map((t) => (
+      <li>
+        <Pigulka href={`${bazowyAdres}temat/${t.slug}/`} wariant="obrys" aktywna={aktywny === t.slug}>
+          {t.nazwa} <span class="filtr__liczba">{t.liczba}</span>
+        </Pigulka>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .filtr__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .filtr__lista :global(.pigulka) {
+    font-size: var(--tekst-drobny);
+    background: var(--kolor-powierzchnia);
+  }
+
+  .filtr__lista :global(.pigulka[aria-current]) {
+    background: var(--kolor-akcent);
+  }
+
+  .filtr__liczba {
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
