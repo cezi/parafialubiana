@@ -1,0 +1,15 @@
+{
+  // Strona parafii — Cloudflare Workers Static Assets (D-01). Wdrażanie: .github/workflows/deploy.yml
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "parafialubiana",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // Adresy z ukośnikiem na końcu (jak w WordPress i w astro.config.mjs: trailingSlash 'always')
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+}

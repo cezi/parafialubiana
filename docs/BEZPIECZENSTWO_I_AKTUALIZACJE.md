@@ -34,9 +34,11 @@ Wersje są przypięte dokładnie (bez `^`), pliki `package-lock.json` są w repo
 | Ruleset tagów: bez usuwania, nadpisywania i zmian | ✅ E0-2 |
 | GitHub App panelu zainstalowana tylko na tym repozytorium | ✅ E0-5 |
 | MFA na kontach GitHub i Cloudflare właściciela | ✅ potwierdzone 2026-12-03 |
-| Token wdrożeniowy Cloudflare w środowisku GitHub `production` (dostępny tylko z `main`) | ⏳ E1-5 |
+| Token wdrożeniowy Cloudflare (`parafialubiana-ci-deploy`) w środowisku GitHub `production` (dostępny tylko z `main`) | ✅ E1-5 |
 | Minimalne uprawnienia (`permissions:`) w każdym workflow | ✅ od E1-1 (`ci.yml`: tylko odczyt, checkout bez zapisanych poświadczeń) |
-| Content Security Policy dla strony i `/admin/` | ⏳ E1-5 / E2-2 |
+| Content Security Policy i nagłówki bezpieczeństwa strony (`public/_headers`), test braku stylów/skryptów inline w CI | ✅ E1-5 |
+| Content Security Policy dla `/admin/` (Sveltia) | ⏳ E2-2 |
+| Wdrożenie tylko po zielonym CI na `main` (`deploy.yml` uruchamiany przez `workflow_run`) | ✅ E1-5 |
 
 ## 3. Sekrety
 
@@ -45,6 +47,6 @@ Wersje są przypięte dokładnie (bez `^`), pliki `package-lock.json` są w repo
 | Token Cloudflare do pracy lokalnej (`parafialubiana-dev-wrangler`) | `.env` w katalogu repo (w `.gitignore`); data ważności — sprawdzić w panelu Cloudflare (My Profile → API Tokens); wymienić po Etapie 4 |
 | `ADMIN_SECRET` panelu (Additions) | tylko menedżer haseł właściciela |
 | Klucze VAPID (Web Push, produkcja) | Cloudflare Secrets Workera push (E4-1) |
-| Token wdrożeniowy CI | GitHub → środowisko `production` (E1-5) |
+| Token wdrożeniowy CI (`parafialubiana-ci-deploy`, Workers Scripts: Edit) | GitHub → środowisko `production` → sekret `CLOUDFLARE_API_TOKEN` (tylko z `main`) |
 
 Danych osobowych nie commitujemy: `docs/private/` i wybrane eksporty WP są w `.gitignore` (repo jest publiczne).

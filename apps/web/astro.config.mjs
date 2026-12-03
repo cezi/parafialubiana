@@ -7,5 +7,6 @@ export default defineConfig({
   site: 'https://parafialubiana.pl',
   output: 'static',
   trailingSlash: 'always',
-  build: { format: 'directory' },
+  // CSS zawsze w plikach (bez <style> w HTML) — pozwala na CSP style-src 'self' bez 'unsafe-inline' (public/_headers).
+  build: { format: 'directory', inlineStylesheets: 'never' },
 });
