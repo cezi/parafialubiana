@@ -1,0 +1,27 @@
+---
+// Bazowy układ strony. Pełny nagłówek, nawigacja i stopka — E1-3.
+interface Props {
+  tytul?: string;
+  opis?: string;
+}
+
+const NAZWA = 'Parafia św. Maksymiliana Marii Kolbego w Łubianie';
+const { tytul, opis = 'Ogłoszenia, intencje mszalne, nabożeństwa i wydarzenia parafii w Łubianie.' } =
+  Astro.props;
+const pelnyTytul = tytul ? `${tytul} — ${NAZWA}` : NAZWA;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={opis} />
+    <meta name="theme-color" content="#8a2e2a" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{pelnyTytul}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

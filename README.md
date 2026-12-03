@@ -15,6 +15,18 @@ Nowa strona parafii jako PWA (instalacja na telefonie, powiadomienia Web Push), 
 - [backlog/BACKLOG.md](backlog/BACKLOG.md) — postęp prac (synchronizowany z GitHub Issues)
 - [prototype/](prototype/) — prototyp UI zatwierdzony w konsultacjach
 
+## Praca lokalna (strona)
+
+```
+cd apps/web
+npm ci
+npm run dev        # podgląd na http://localhost:4321
+npm run ci         # lint, formatowanie, typy, testy, build — to samo co CI
+npm run test:e2e   # testy w przeglądarce (najpierw: npx playwright install chromium)
+```
+
+Wymagany Node ≥ 22.23.4. **Windows:** uruchamiaj z katalogu z wielką literą dysku (`F:\…`, nie `f:\…`) — inaczej Vitest ładuje się dwukrotnie i zgłasza „failed to find the current suite”.
+
 ## Backlog ↔ Issues
 
 ```

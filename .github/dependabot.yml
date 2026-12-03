@@ -4,8 +4,9 @@ version: 2
 updates:
   - package-ecosystem: npm
     directories:
+      - /apps/web # strona Astro (od E2: także Sveltia CMS)
       - /workers/cms # Sveltia CMS Additions (logowanie do panelu)
-      # E1-1: dopisać /apps/web (Astro + Sveltia CMS); E4: /workers/push
+      # E4: dopisać /workers/push
     schedule:
       interval: weekly
       day: monday
