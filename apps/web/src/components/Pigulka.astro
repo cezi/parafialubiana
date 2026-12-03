@@ -1,0 +1,60 @@
+---
+// „Pigułka” z prototypu — data ogłoszeń, etykieta, w przyszłości tag (z linkiem do filtra).
+interface Props {
+  href?: string;
+  wariant?: 'tlo' | 'akcent' | 'obrys';
+  aktywna?: boolean;
+}
+
+const { href, wariant = 'tlo', aktywna = false } = Astro.props;
+---
+
+{href ? (
+  <a href={href} class:list={['pigulka', `pigulka--${wariant}`]} aria-current={aktywna ? 'page' : undefined}>
+    <slot />
+  </a>
+) : (
+  <span class:list={['pigulka', `pigulka--${wariant}`]}>
+    <slot />
+  </span>
+)}
+
+<style>
+  .pigulka {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--odstep-1);
+    padding: 5px var(--odstep-3);
+    border-radius: var(--promien-pigulka);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--kolor-tekst);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a.pigulka {
+    min-height: 2rem;
+  }
+
+  .pigulka--tlo {
+    background: var(--kolor-tlo);
+  }
+
+  .pigulka--akcent,
+  a.pigulka[aria-current] {
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+  }
+
+  .pigulka--obrys {
+    border: 1px solid var(--kolor-linia);
+  }
+
+  a.pigulka:hover:not([aria-current]) {
+    background: var(--kolor-powierzchnia-2);
+    color: var(--kolor-tekst);
+  }
+</style>

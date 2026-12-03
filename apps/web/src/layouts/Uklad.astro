@@ -11,11 +11,16 @@ import Stopka from '../components/Stopka.astro';
 interface Props {
   tytul?: string;
   opis?: string;
+  /** Strona pomocnicza (np. wzornik) — poza wyszukiwarkami. */
+  noindex?: boolean;
 }
 
 const NAZWA = 'Parafia św. Maksymiliana Marii Kolbego w Łubianie';
-const { tytul, opis = 'Ogłoszenia, intencje mszalne, nabożeństwa i wydarzenia parafii w Łubianie.' } =
-  Astro.props;
+const {
+  tytul,
+  noindex = false,
+  opis = 'Ogłoszenia, intencje mszalne, nabożeństwa i wydarzenia parafii w Łubianie.',
+} = Astro.props;
 const pelnyTytul = tytul ? `${tytul} — ${NAZWA}` : NAZWA;
 ---
 
@@ -25,6 +30,7 @@ const pelnyTytul = tytul ? `${tytul} — ${NAZWA}` : NAZWA;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={opis} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#efe8db" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{pelnyTytul}</title>

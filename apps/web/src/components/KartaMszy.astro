@@ -1,0 +1,67 @@
+---
+// „Najbliższa Msza” z prototypu: data, duża godzina, intencje.
+import { formatujDate, lokalnyDoUTC } from '../lib/czas';
+import Karta from './Karta.astro';
+
+interface Props {
+  data: string; // RRRR-MM-DD
+  godzina: string; // GG:MM
+  intencje: string[];
+  miejsce?: string;
+  uwaga?: string; // np. „Dziś także 17:00 i 17:30 · spowiedź od 15:30”
+}
+
+const { data, godzina, intencje, miejsce, uwaga } = Astro.props;
+const opisDnia = formatujDate(lokalnyDoUTC(data, godzina)).replace(/ \d{4}$/, '');
+const dzien = opisDnia.charAt(0).toLocaleUpperCase('pl-PL') + opisDnia.slice(1);
+---
+
+<Karta element="article">
+  <p class="naglowek">
+    <span class="dzien">{dzien}</span> · najbliższa Msza
+  </p>
+  <p class="godzina">
+    <time datetime={`${data}T${godzina.padStart(5, '0')}`}>{godzina}</time>
+  </p>
+  <ul class="intencje">
+    {intencje.map((i) => (
+      <li>{i}</li>
+    ))}
+  </ul>
+  {(miejsce || uwaga) && <p class="uwaga">{[miejsce, uwaga].filter(Boolean).join(' · ')}</p>}
+</Karta>
+
+<style>
+  .naglowek {
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    font-weight: 500;
+    color: var(--kolor-akcent);
+  }
+
+  .godzina {
+    margin: 0;
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-godzina);
+    font-weight: 400;
+    line-height: 0.95;
+  }
+
+  .intencje {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-tresc);
+    line-height: var(--wiersz-tresc);
+  }
+
+  .uwaga {
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

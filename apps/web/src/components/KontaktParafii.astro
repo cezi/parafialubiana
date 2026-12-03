@@ -1,0 +1,68 @@
+---
+// Karta „Kontakt z parafią” z prototypu: duże kafle „Zadzwoń” i „Napisz” (Start, Kancelaria).
+import { PARAFIA } from '../dane/parafia';
+import Karta from './Karta.astro';
+---
+
+<Karta tytul="Kontakt z parafią" link={{ etykieta: 'Kancelaria', href: '/kancelaria-parafialna/' }}>
+  <div class="kafle">
+    <a href={PARAFIA.telefonKomorkowy.href} class="kafel kafel--akcent">
+      <span class="kafel__etykieta">Zadzwoń</span>
+      <span class="kafel__wartosc">{PARAFIA.telefonKomorkowy.wyswietlany}</span>
+    </a>
+    <a href={`mailto:${PARAFIA.email}`} class="kafel">
+      <span class="kafel__etykieta">Napisz</span>
+      <span class="kafel__wartosc">e-mail</span>
+      <span class="sr-only">: {PARAFIA.email}</span>
+    </a>
+  </div>
+  <p class="dopisek">
+    Tel. stacjonarny <a href={PARAFIA.telefonStacjonarny.href}>{PARAFIA.telefonStacjonarny.wyswietlany}</a>
+    {' · '}
+    {PARAFIA.adres.ulica}, {PARAFIA.miejscowosc}
+  </p>
+</Karta>
+
+<style>
+  .kafle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--odstep-2);
+  }
+
+  .kafel {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--odstep-3) var(--odstep-4);
+    border-radius: 16px;
+    background: var(--kolor-tlo);
+    color: var(--kolor-tekst);
+    text-decoration: none;
+  }
+
+  .kafel--akcent {
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+  }
+
+  .kafel:hover {
+    color: inherit;
+    filter: brightness(0.96);
+  }
+
+  .kafel__etykieta {
+    font-size: 0.75rem;
+  }
+
+  .kafel__wartosc {
+    font-size: var(--tekst-ui);
+    font-weight: 600;
+  }
+
+  .dopisek {
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

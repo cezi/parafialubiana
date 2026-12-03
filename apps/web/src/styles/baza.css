@@ -100,3 +100,28 @@ small {
     scroll-behavior: auto !important;
   }
 }
+
+/* Atrybut hidden zawsze ukrywa (wygrywa z display komponentów) */
+[hidden] {
+  display: none !important;
+}
+
+/* Wydruk (np. ogłoszeń): bez nawigacji, nagłówka i stopki, na białym tle */
+@media print {
+  body {
+    background: #fff;
+    padding: 0;
+  }
+
+  header,
+  nav,
+  footer,
+  .przejdz-do-tresci {
+    display: none !important;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

@@ -41,7 +41,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E1-1 | Projekt Astro, narzędzia, CI na PR | infra | done | #22 |
 | E1-2 | Tokeny wizualne z prototypu, fonty self-hosted | frontend | done | #23 |
 | E1-3 | Layout + kontakt na 1. ekranie mobile | frontend | done | #24 |
-| E1-4 | Komponenty UI | frontend | todo | #25 |
+| E1-4 | Komponenty UI | frontend | done | #25 |
 | E1-5 | Deploy na Cloudflare, _headers, _redirects | infra | done | #26 |
 
 ## Etap 2 — Treści i CMS
