@@ -1,0 +1,87 @@
+---
+// Karta z prototypu: jasna powierzchnia, zaokrąglenie 24 px, opcjonalny tytuł i link „Wszystkie →”.
+interface Props {
+  tytul?: string;
+  poziom?: 2 | 3;
+  link?: { etykieta: string; href: string };
+  element?: 'section' | 'article' | 'div';
+  wariant?: 'jasna' | 'akcent';
+  class?: string;
+}
+
+const {
+  tytul,
+  poziom = 2,
+  link,
+  element: Element = 'section',
+  wariant = 'jasna',
+  class: klasa,
+} = Astro.props;
+const Naglowek = poziom === 2 ? 'h2' : 'h3';
+---
+
+<Element class:list={['karta', `karta--${wariant}`, klasa]}>
+  {(tytul || link) && (
+    <div class="karta__naglowek">
+      {tytul && <Naglowek class="karta__tytul">{tytul}</Naglowek>}
+      {link && (
+        <a href={link.href} class="karta__link">
+          {link.etykieta} <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  )}
+  <slot />
+</Element>
+
+<style>
+  .karta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+    padding: var(--odstep-5);
+    border-radius: var(--promien-karta);
+    background: var(--kolor-powierzchnia);
+    box-shadow: var(--cien-karta);
+  }
+
+  .karta--akcent {
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+  }
+
+  .karta--akcent :global(a) {
+    color: var(--kolor-na-akcencie);
+  }
+
+  .karta__naglowek {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--odstep-1) var(--odstep-3);
+  }
+
+  .karta__tytul {
+    margin: 0;
+    font-size: 1.4375rem;
+    font-weight: 600;
+  }
+
+  .karta__link {
+    font-size: var(--tekst-drobny);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .karta__link:hover {
+    text-decoration: underline;
+  }
+
+  @media (min-width: 60rem) {
+    .karta {
+      padding: var(--odstep-5) var(--odstep-6);
+    }
+  }
+</style>

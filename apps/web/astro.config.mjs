@@ -9,4 +9,6 @@ export default defineConfig({
   trailingSlash: 'always',
   // CSS zawsze w plikach (bez <style> w HTML) — pozwala na CSP style-src 'self' bez 'unsafe-inline' (public/_headers).
   build: { format: 'directory', inlineStylesheets: 'never' },
+  // Skrypty komponentów zawsze jako pliki (Astro domyślnie wstawia małe skrypty do HTML) — CSP script-src 'self'.
+  vite: { build: { assetsInlineLimit: 0 } },
 });

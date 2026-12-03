@@ -1,0 +1,111 @@
+---
+// Jeden dzień w tygodniowym widoku intencji: dzień, ewentualne święto, Msze z intencjami.
+import { formatujDate, lokalnyDoUTC } from '../lib/czas';
+
+export interface MszaDnia {
+  godzina: string; // GG:MM
+  intencje: string[];
+  uwaga?: string;
+}
+
+interface Props {
+  data: string; // RRRR-MM-DD
+  swieto?: string;
+  msze: MszaDnia[];
+  dzisiaj?: boolean;
+}
+
+const { data, swieto, msze, dzisiaj = false } = Astro.props;
+const opisDnia = formatujDate(lokalnyDoUTC(data, '12:00')).replace(/ \d{4}$/, '');
+const naglowek = opisDnia.charAt(0).toLocaleUpperCase('pl-PL') + opisDnia.slice(1);
+---
+
+<section class:list={['dzien', { 'dzien--dzisiaj': dzisiaj }]} aria-labelledby={`dzien-${data}`}>
+  <h3 id={`dzien-${data}`} class="dzien__naglowek">
+    <span class="dzien__data">{naglowek}</span>
+    {dzisiaj && <span class="dzien__dzisiaj">dziś</span>}
+  </h3>
+  {swieto && <p class="dzien__swieto">{swieto}</p>}
+  <ul class="msze">
+    {msze.map((m) => (
+      <li class="msza">
+        <time class="msza__godzina" datetime={`${data}T${m.godzina.padStart(5, '0')}`}>
+          {m.godzina}
+        </time>
+        <div class="msza__tresc">
+          {m.intencje.map((i) => (
+            <p class="msza__intencja">{i}</p>
+          ))}
+          {m.uwaga && <p class="msza__uwaga">{m.uwaga}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .dzien {
+    padding: var(--odstep-4) 0;
+    border-top: 1px solid var(--kolor-linia);
+  }
+
+  .dzien__naglowek {
+    display: flex;
+    align-items: baseline;
+    gap: var(--odstep-2);
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .dzien__dzisiaj {
+    padding: 2px var(--odstep-2);
+    border-radius: var(--promien-pigulka);
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+    font-family: var(--font-bezszeryf);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .dzien__swieto {
+    margin: var(--odstep-1) 0 0;
+    font-size: var(--tekst-drobny);
+    font-weight: 500;
+    color: var(--kolor-akcent);
+  }
+
+  .msze {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+    margin: var(--odstep-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .msza {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: var(--odstep-3);
+  }
+
+  .msza__godzina {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--wiersz-tresc);
+    font-size: var(--tekst-tresc);
+  }
+
+  .msza__intencja {
+    margin: 0;
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-tresc);
+    line-height: var(--wiersz-tresc);
+  }
+
+  .msza__uwaga {
+    margin: var(--odstep-1) 0 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+// Przycisk lub link wyglądający jak przycisk. Min. 44 px wysokości (cel dotyku).
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  href?: string;
+  wariant?: 'glowny' | 'drugorzedny' | 'obrys' | 'ciemny';
+  typ?: 'button' | 'submit';
+  pobierz?: boolean | string;
+  zewnetrzny?: boolean;
+} & Omit<HTMLAttributes<'button'>, 'type'> &
+  Omit<HTMLAttributes<'a'>, 'href' | 'type'>;
+
+const {
+  href,
+  wariant = 'glowny',
+  typ = 'button',
+  pobierz,
+  zewnetrzny = false,
+  class: klasa,
+  ...reszta
+} = Astro.props;
+const klasy = ['przycisk', `przycisk--${wariant}`, klasa];
+---
+
+{href ? (
+  <a
+    href={href}
+    class:list={klasy}
+    download={pobierz === true ? '' : pobierz || undefined}
+    target={zewnetrzny ? '_blank' : undefined}
+    rel={zewnetrzny ? 'noopener' : undefined}
+    {...reszta}
+  >
+    <slot />
+    {zewnetrzny && <span class="sr-only">(otwiera się w nowej karcie)</span>}
+  </a>
+) : (
+  <button type={typ} class:list={klasy} {...reszta}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .przycisk {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--odstep-2);
+    min-height: var(--cel-dotyku);
+    padding: var(--odstep-2) var(--odstep-5);
+    border: 1.5px solid transparent;
+    border-radius: var(--promien-pigulka);
+    font: inherit;
+    font-size: var(--tekst-ui);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .przycisk--glowny {
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+  }
+
+  .przycisk--glowny:hover {
+    background: var(--kolor-akcent-ciemny);
+    color: var(--kolor-na-akcencie);
+  }
+
+  .przycisk--drugorzedny {
+    background: var(--kolor-tlo);
+    color: var(--kolor-tekst);
+  }
+
+  .przycisk--drugorzedny:hover {
+    background: var(--kolor-linia);
+    color: var(--kolor-tekst);
+  }
+
+  .przycisk--obrys {
+    border-color: var(--kolor-akcent);
+    background: transparent;
+    color: var(--kolor-akcent);
+  }
+
+  .przycisk--obrys:hover {
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+  }
+
+  .przycisk--ciemny {
+    background: var(--kolor-tekst);
+    color: var(--kolor-powierzchnia-2);
+  }
+
+  .przycisk--ciemny:hover {
+    color: var(--kolor-powierzchnia);
+  }
+</style>

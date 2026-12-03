@@ -40,3 +40,27 @@ export function lokalnyDoUTC(data: string, godzina = '00:00'): Date {
   const pierwsze = jakUTC - przesuniecieMinuty(new Date(jakUTC)) * 60_000;
   return new Date(jakUTC - przesuniecieMinuty(new Date(pierwsze)) * 60_000);
 }
+
+const MIESIAC_KROTKI = new Intl.DateTimeFormat('pl-PL', { timeZone: STREFA, month: 'short' });
+const DZIEN_TYGODNIA = new Intl.DateTimeFormat('pl-PL', { timeZone: STREFA, weekday: 'long' });
+const DZIEN_MIESIACA = new Intl.DateTimeFormat('pl-PL', { timeZone: STREFA, day: 'numeric' });
+
+// Skróty z prototypu (Intl daje np. „niedz.”, a potrzebujemy dwóch liter).
+const SKROT_DNIA: Record<string, string> = {
+  poniedziałek: 'PN',
+  wtorek: 'WT',
+  środa: 'ŚR',
+  czwartek: 'CZ',
+  piątek: 'PT',
+  sobota: 'SO',
+  niedziela: 'ND',
+};
+
+/** Kafelek daty: { dzien: '11', miesiac: 'LIS', dzienTygodnia: 'ŚR' } — w strefie parafii. */
+export function kafelekDaty(chwila: Date): { dzien: string; miesiac: string; dzienTygodnia: string } {
+  return {
+    dzien: DZIEN_MIESIACA.format(chwila),
+    miesiac: MIESIAC_KROTKI.format(chwila).replace('.', '').toLocaleUpperCase('pl-PL').slice(0, 3),
+    dzienTygodnia: SKROT_DNIA[DZIEN_TYGODNIA.format(chwila)] ?? '',
+  };
+}

@@ -1,0 +1,124 @@
+---
+// Wzornik komponentów (E1-4) — do przeglądu wyglądu na żywo. Poza wyszukiwarkami; usunąć lub zostawić przed startem (E5).
+import DzienIntencji from '../../components/DzienIntencji.astro';
+import Karta from '../../components/Karta.astro';
+import KartaMszy from '../../components/KartaMszy.astro';
+import KartaWydarzenia from '../../components/KartaWydarzenia.astro';
+import KontaktParafii from '../../components/KontaktParafii.astro';
+import Pigulka from '../../components/Pigulka.astro';
+import Przycisk from '../../components/Przycisk.astro';
+import PrzyciskiAkcji from '../../components/PrzyciskiAkcji.astro';
+import Uklad from '../../layouts/Uklad.astro';
+---
+
+<Uklad tytul="Wzornik komponentów" noindex>
+  <h1>Wzornik komponentów</h1>
+  <p>Strona robocza do przeglądu wyglądu. Treści są przykładowe.</p>
+
+  <div class="siatka">
+    <KartaMszy
+      data="2026-11-06"
+      godzina="18:00"
+      intencje={['++ za dusze zm. rodziców Bronisławę i Antoniego, rodzeństwo Elżbietę, Jana i Zygmunta']}
+      uwaga="Dziś także 17:00 i 17:30 · spowiedź od 15:30"
+    />
+
+    <KontaktParafii />
+
+    <Karta tytul="Ogłoszenia parafialne" link={{ etykieta: 'Wszystkie', href: '/ogloszenia/' }}>
+      <Pigulka>XXXIII Niedziela Zwykła · 15.11.2026</Pigulka>
+      <p class="tresc-przyklad">
+        W tym tygodniu wspominamy w środę św. Karola Boromeusza. Tego dnia nasza parafia modli się szczególnie
+        za Wyższe Seminarium Duchowne w Pelplinie.
+      </p>
+      <PrzyciskiAkcji udostepnij={{ tytul: 'Ogłoszenia parafialne' }} drukuj />
+    </Karta>
+
+    <Karta tytul="Nadchodzące" link={{ etykieta: 'Terminarz', href: '/terminarz/' }}>
+      <KartaWydarzenia
+        tytul="Msza za Ojczyznę"
+        data="2026-11-11"
+        godzina="10:00"
+        miejsce="kościół"
+        href="/terminarz/"
+      />
+      <KartaWydarzenia
+        tytul="Spotkanie kandydatów do bierzmowania"
+        data="2026-11-14"
+        godzina="16:00"
+        miejsce="salka parafialna"
+      />
+      <KartaWydarzenia tytul="Koncert kolęd" data="2026-12-27" godzina="17:00" miejsce="kościół" odwolane />
+      <PrzyciskiAkcji kalendarz="/wzornik/przyklad.ics" trasa />
+    </Karta>
+  </div>
+
+  <h2 class="sekcja">Intencje — dzień</h2>
+  <Karta>
+    <DzienIntencji
+      data="2026-11-06"
+      swieto="I piątek miesiąca · spowiedź od 15:30"
+      dzisiaj
+      msze={[
+        { godzina: '18:00', intencje: ['++ za duszę żony Władysławy i zm. rodziców z obojga stron.'] },
+        {
+          godzina: '18:30',
+          intencje: ['Gregorianka 4/30'],
+          uwaga: 'Po Mszy akt zawierzenia Najświętszemu Sercu Pana Jezusa.',
+        },
+      ]}
+    />
+    <DzienIntencji
+      data="2026-11-08"
+      swieto="XXXII Niedziela Okresu Zwykłego"
+      msze={[
+        { godzina: '8:30', intencje: ['Za parafian'] },
+        { godzina: '11:00', intencje: ['I: ++ za zm. z rodzin Peplińskich', 'II: Gregorianka 6/30'] },
+      ]}
+    />
+  </Karta>
+
+  <h2 class="sekcja">Przyciski i pigułki</h2>
+  <div class="rzad">
+    <Przycisk>Główny</Przycisk>
+    <Przycisk wariant="drugorzedny">Drugorzędny</Przycisk>
+    <Przycisk wariant="obrys">Obrys</Przycisk>
+    <Przycisk wariant="ciemny">Zainstaluj aplikację</Przycisk>
+  </div>
+  <div class="rzad">
+    <Pigulka>data</Pigulka>
+    <Pigulka wariant="akcent">wyróżnienie</Pigulka>
+    <Pigulka wariant="obrys">obrys</Pigulka>
+    <Pigulka href="/wzornik/">tag (link)</Pigulka>
+    <Pigulka href="/wzornik/" aktywna>
+      tag aktywny
+    </Pigulka>
+  </div>
+</Uklad>
+
+<style>
+  .siatka {
+    display: grid;
+    gap: var(--odstep-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    align-items: start;
+  }
+
+  .sekcja {
+    margin-top: var(--odstep-8);
+  }
+
+  .rzad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-2);
+    margin-bottom: var(--odstep-4);
+  }
+
+  .tresc-przyklad {
+    margin: 0;
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-tresc);
+    line-height: var(--wiersz-tresc);
+  }
+</style>

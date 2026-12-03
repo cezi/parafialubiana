@@ -43,3 +43,20 @@ describe('formatujDate', () => {
     expect(formatujDate(new Date('2026-11-28T23:30:00Z'))).toBe('niedziela, 29 listopada 2026');
   });
 });
+
+import { kafelekDaty } from './czas';
+
+describe('kafelekDaty', () => {
+  it('skróty po polsku, w strefie parafii', () => {
+    expect(kafelekDaty(lokalnyDoUTC('2026-11-11', '10:00'))).toEqual({
+      dzien: '11',
+      miesiac: 'LIS',
+      dzienTygodnia: 'ŚR',
+    });
+    expect(kafelekDaty(lokalnyDoUTC('2026-11-29', '00:30'))).toEqual({
+      dzien: '29',
+      miesiac: 'LIS',
+      dzienTygodnia: 'ND',
+    });
+  });
+});

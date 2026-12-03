@@ -1,0 +1,102 @@
+---
+// Przyciski akcji pod ogłoszeniem/wydarzeniem: Udostępnij, Drukuj, Dodaj do kalendarza, Wyznacz trasę.
+// JS tylko dla „Udostępnij” i „Drukuj” (plik, nie inline — CSP). Bez JS przyciski te są ukryte.
+import { PARAFIA } from '../dane/parafia';
+import Przycisk from './Przycisk.astro';
+
+interface Props {
+  udostepnij?: { tytul: string };
+  drukuj?: boolean;
+  kalendarz?: string; // adres pliku .ics
+  trasa?: boolean;
+}
+
+const { udostepnij, drukuj = false, kalendarz, trasa = false } = Astro.props;
+const adresTrasy = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  `${PARAFIA.adres.ulica}, ${PARAFIA.adres.kodMiasto}`,
+)}`;
+---
+
+<div class="akcje">
+  {udostepnij && (
+    <Przycisk
+      wariant="drugorzedny"
+      class="akcje__js"
+      data-akcja="udostepnij"
+      data-tytul={udostepnij.tytul}
+      hidden
+    >
+      Udostępnij
+    </Przycisk>
+  )}
+  {drukuj && (
+    <Przycisk wariant="drugorzedny" class="akcje__js" data-akcja="drukuj" hidden>
+      Drukuj
+    </Przycisk>
+  )}
+  {kalendarz && (
+    <Przycisk href={kalendarz} wariant="drugorzedny" pobierz>
+      Dodaj do kalendarza
+    </Przycisk>
+  )}
+  {trasa && (
+    <Przycisk href={adresTrasy} wariant="drugorzedny" zewnetrzny>
+      Wyznacz trasę
+    </Przycisk>
+  )}
+  <p class="akcje__komunikat" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  for (const przycisk of document.querySelectorAll<HTMLButtonElement>('.akcje__js')) {
+    przycisk.hidden = false;
+    const komunikat = przycisk.closest('.akcje')?.querySelector<HTMLElement>('.akcje__komunikat');
+
+    przycisk.addEventListener('click', async () => {
+      if (przycisk.dataset['akcja'] === 'drukuj') {
+        window.print();
+        return;
+      }
+      const dane = { title: przycisk.dataset['tytul'] ?? document.title, url: location.href };
+      if (navigator.share) {
+        try {
+          await navigator.share(dane);
+        } catch {
+          /* anulowane przez użytkownika */
+        }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(dane.url);
+        if (komunikat) komunikat.textContent = 'Skopiowano link do schowka.';
+      } catch {
+        if (komunikat) komunikat.textContent = `Skopiuj link: ${dane.url}`;
+      }
+    });
+  }
+</script>
+
+<style>
+  .akcje {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-2);
+  }
+
+  .akcje__komunikat {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-sukces);
+  }
+
+  .akcje__komunikat:empty {
+    display: none;
+  }
+
+  @media print {
+    .akcje {
+      display: none;
+    }
+  }
+</style>
