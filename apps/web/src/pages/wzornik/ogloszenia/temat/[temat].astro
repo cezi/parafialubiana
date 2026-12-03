@@ -1,0 +1,69 @@
+---
+// Wersja poglądowa: strona jednego tematu ogłoszeń. Docelowo /ogloszenia/temat/<slug>/ (E2-11).
+import type { GetStaticPaths } from 'astro';
+import FiltrTematow from '../../../../components/FiltrTematow.astro';
+import TydzienOgloszen from '../../../../components/TydzienOgloszen.astro';
+import { PRZYKLAD_OGLOSZENIA } from '../../../../dane/przyklad-ogloszenia';
+import Uklad from '../../../../layouts/Uklad.astro';
+import { TEMATY_STARTOWE, punktyTematu, tematyZLiczba } from '../../../../lib/tematy';
+
+export const getStaticPaths = (() =>
+  TEMATY_STARTOWE.map((t) => ({ params: { temat: t.slug }, props: { temat: t } }))) satisfies GetStaticPaths;
+
+const { temat } = Astro.props;
+const BAZA = '/wzornik/ogloszenia/';
+const wpisy = punktyTematu(PRZYKLAD_OGLOSZENIA, temat.slug);
+---
+
+<Uklad tytul={`${temat.nazwa} — ogłoszenia (wersja poglądowa)`} noindex>
+  <p class="poglad">Wersja poglądowa — przykładowe tematy przypisane do prawdziwych ogłoszeń.</p>
+  <p class="kicker">Ogłoszenia · temat</p>
+  <h1>{temat.nazwa}</h1>
+  <FiltrTematow
+    tematy={tematyZLiczba(PRZYKLAD_OGLOSZENIA, TEMATY_STARTOWE)}
+    aktywny={temat.slug}
+    bazowyAdres={BAZA}
+  />
+  <div class="tygodnie">
+    {wpisy.length ? (
+      wpisy.map((w) => (
+        <TydzienOgloszen
+          tydzien={w.tydzien}
+          punkty={w.punkty}
+          tematy={TEMATY_STARTOWE}
+          bazowyAdres={BAZA}
+          aktywnyTemat={temat.slug}
+        />
+      ))
+    ) : (
+      <p>Na razie brak ogłoszeń w tym temacie.</p>
+    )}
+  </div>
+</Uklad>
+
+<style>
+  .poglad {
+    padding: var(--odstep-2) var(--odstep-4);
+    border-radius: var(--promien-maly);
+    background: var(--kolor-powierzchnia-2);
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .kicker {
+    margin: 0 0 var(--odstep-1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--kolor-akcent);
+  }
+
+  .tygodnie {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+    max-width: var(--szerokosc-tekstu);
+    margin-top: var(--odstep-5);
+  }
+</style>

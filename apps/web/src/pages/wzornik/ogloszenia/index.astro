@@ -1,0 +1,40 @@
+---
+// Wersja poglądowa: ogłoszenia z filtrami tematów (D-15, wariant A). Docelowo /ogloszenia/ (E2-3, E2-11).
+import FiltrTematow from '../../../components/FiltrTematow.astro';
+import TydzienOgloszen from '../../../components/TydzienOgloszen.astro';
+import { PRZYKLAD_OGLOSZENIA } from '../../../dane/przyklad-ogloszenia';
+import Uklad from '../../../layouts/Uklad.astro';
+import { TEMATY_STARTOWE, tematyZLiczba } from '../../../lib/tematy';
+
+const BAZA = '/wzornik/ogloszenia/';
+const tygodnie = [...PRZYKLAD_OGLOSZENIA].sort((a, b) => b.data.localeCompare(a.data));
+---
+
+<Uklad tytul="Ogłoszenia — tematy (wersja poglądowa)" noindex>
+  <p class="poglad">Wersja poglądowa — przykładowe tematy przypisane do prawdziwych ogłoszeń.</p>
+  <h1>Ogłoszenia parafialne</h1>
+  <FiltrTematow tematy={tematyZLiczba(tygodnie, TEMATY_STARTOWE)} bazowyAdres={BAZA} />
+  <div class="tygodnie">
+    {tygodnie.map((t) => (
+      <TydzienOgloszen tydzien={t} tematy={TEMATY_STARTOWE} bazowyAdres={BAZA} />
+    ))}
+  </div>
+</Uklad>
+
+<style>
+  .poglad {
+    padding: var(--odstep-2) var(--odstep-4);
+    border-radius: var(--promien-maly);
+    background: var(--kolor-powierzchnia-2);
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .tygodnie {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+    max-width: var(--szerokosc-tekstu);
+    margin-top: var(--odstep-5);
+  }
+</style>
