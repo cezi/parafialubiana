@@ -10,9 +10,9 @@
     "dev": "wrangler dev"
   },
   "dependencies": {
-    "@sveltia/cms-additions": "1.0.2"
+    "@sveltia/cms-additions": "1.2.0"
   },
   "devDependencies": {
-    "wrangler": "4.168.0"
+    "wrangler": "4.171.0"
   }
 }
