@@ -1,8 +1,10 @@
 ---
 // Przyciski akcji pod ogłoszeniem/wydarzeniem: Udostępnij, Drukuj, Dodaj do kalendarza, Wyznacz trasę.
 // JS tylko dla „Udostępnij” i „Drukuj” (plik, nie inline — CSP). Bez JS przyciski te są ukryte.
-import { PARAFIA } from '../dane/parafia';
+import { daneParafii } from '../lib/tresci';
 import Przycisk from './Przycisk.astro';
+
+const PARAFIA = await daneParafii();
 
 interface Props {
   udostepnij?: { tytul: string };
@@ -13,7 +15,7 @@ interface Props {
 
 const { udostepnij, drukuj = false, kalendarz, trasa = false } = Astro.props;
 const adresTrasy = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-  `${PARAFIA.adres.ulica}, ${PARAFIA.adres.kodMiasto}`,
+  `${PARAFIA.ulica}, ${PARAFIA.kod_miasto}`,
 )}`;
 ---
 

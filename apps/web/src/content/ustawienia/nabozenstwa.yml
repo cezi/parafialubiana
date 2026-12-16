@@ -1,0 +1,45 @@
+# Źródło: zakładka „Nabożeństwa” obecnej strony (potwierdzone przez parafię 25.11.2026).
+sekcje:
+  - tytul: Nabożeństwa eucharystyczne
+    pozycje:
+      - nazwa: Wystawienie Najświętszego Sakramentu
+        kiedy: W każdy poniedziałek, pół godziny przed wieczorną Mszą Świętą
+      - nazwa: I czwartek miesiąca
+        kiedy: Po wieczornej Mszy Świętej
+        opis: Modlitwa w intencji nowych powołań do kapłaństwa, życia zakonnego i na misje.
+      - nazwa: I piątek miesiąca
+        kiedy: Po wieczornej Mszy Świętej
+        opis: Akt zawierzenia Najświętszemu Sercu Pana Jezusa.
+      - nazwa: I sobota miesiąca
+        kiedy: Msza Święta o 8:30
+        opis: Następnie różaniec wynagradzający za grzechy przeciwko Niepokalanemu Poczęciu Najświętszej Maryi Panny.
+  - tytul: Nabożeństwa różańcowe i maryjne
+    pozycje:
+      - nazwa: Różaniec w I sobotę miesiąca
+        kiedy: Pół godziny przed wieczorną Mszą Świętą (17:30)
+      - nazwa: Nabożeństwo różańcowe
+        kiedy: Przez cały październik w dni powszednie, w łączności z wieczorną Mszą Świętą
+      - nazwa: Różaniec w III piątek miesiąca
+        kiedy: Przed wieczorną Mszą Świętą
+        opis: W intencji uwolnienia z problemów, nałogów i lęków naszych parafian.
+      - nazwa: Nabożeństwo fatimskie
+        kiedy: Od maja do października, 13. dnia miesiąca, w łączności z wieczorną Mszą Świętą
+      - nazwa: Nowenna do Matki Bożej Nieustającej Pomocy
+        kiedy: W każdą środę po wieczornej Mszy Świętej
+      - nazwa: Nabożeństwo majowe
+        kiedy: Przez cały maj w dni powszednie po wieczornej Mszy Świętej
+      - nazwa: Nabożeństwo czerwcowe
+        kiedy: Przez cały czerwiec w dni powszednie po wieczornej Mszy Świętej
+  - tytul: Msze Święte z udziałem osób z niepełnosprawnościami
+    pozycje:
+      - nazwa: Grupa integracyjna „Otwarte drzwi”
+        kiedy: W każdą II niedzielę miesiąca o 13:45
+  - tytul: Sakramenty
+    pozycje:
+      - nazwa: Chrzest Święty
+        kiedy: W każdą niedzielę na Mszy Świętej o 11:00
+      - nazwa: Sakrament małżeństwa
+        kiedy: Przez cały rok, z wyjątkiem Adwentu i Wielkiego Postu
+        opis: Formalności przedślubne najpóźniej 3 miesiące przed ślubem.
+      - nazwa: Spowiedź Święta
+        kiedy: Przed każdą Mszą Świętą oraz w każdy I piątek miesiąca

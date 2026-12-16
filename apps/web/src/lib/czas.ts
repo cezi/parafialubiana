@@ -64,3 +64,35 @@ export function kafelekDaty(chwila: Date): { dzien: string; miesiac: string; dzi
     dzienTygodnia: SKROT_DNIA[DZIEN_TYGODNIA.format(chwila)] ?? '',
   };
 }
+
+const DATA_ISO = new Intl.DateTimeFormat('en-CA', {
+  timeZone: STREFA,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+const GODZINA_LOK = new Intl.DateTimeFormat('en-GB', {
+  timeZone: STREFA,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** Dzisiejsza data w strefie parafii, RRRR-MM-DD (build w CI działa w UTC). */
+export const dzisiajLokalnie = (chwila: Date = new Date()): string => DATA_ISO.format(chwila);
+
+/** Bieżąca godzina w strefie parafii, GG:MM. */
+export const godzinaLokalnie = (chwila: Date = new Date()): string => GODZINA_LOK.format(chwila);
+
+/** Data przesunięta o n dni (RRRR-MM-DD → RRRR-MM-DD, bez wpływu strefy). */
+export function dodajDni(data: string, n: number): string {
+  const t = new Date(`${data}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
+
+/** Poniedziałek tygodnia, do którego należy data. */
+export function poniedzialek(data: string): string {
+  const dzien = new Date(`${data}T12:00:00Z`).getUTCDay(); // 0 = niedziela
+  return dodajDni(data, dzien === 0 ? -6 : 1 - dzien);
+}

@@ -1,0 +1,95 @@
+---
+// Intencje mszalne: bieżący i następny tydzień (D-16 — bez publicznego archiwum intencji).
+import DzienIntencji from '../../components/DzienIntencji.astro';
+import Karta from '../../components/Karta.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { dzisiajLokalnie, dodajDni, formatujDate, lokalnyDoUTC } from '../../lib/czas';
+import { daneParafii, tygodnieIntencji } from '../../lib/tresci';
+
+const dzis = dzisiajLokalnie();
+const tygodnie = await tygodnieIntencji(dzis);
+const parafia = await daneParafii();
+const krotko = (d: string) =>
+  formatujDate(lokalnyDoUTC(d, '12:00'))
+    .replace(/^[^,]+, /, '')
+    .replace(/ \d{4}$/, '');
+const opisTygodnia = (od: string) => `${krotko(od)} – ${krotko(dodajDni(od, 6))}`;
+---
+
+<Uklad tytul="Intencje mszalne" opis="Intencje mszalne w parafii w Łubianie na bieżący i następny tydzień.">
+  <h1>Intencje mszalne</h1>
+
+  <div class="uklad-intencji">
+    <div class="tygodnie">
+      {tygodnie.length ? (
+        tygodnie.map((t) => (
+          <Karta tytul={opisTygodnia(t.tydzien_od)} element="section">
+            {t.dni.map((d) => (
+              <DzienIntencji data={d.data} swieto={d.swieto} msze={d.msze} dzisiaj={d.data === dzis} />
+            ))}
+          </Karta>
+        ))
+      ) : (
+        <Karta>
+          <p>Intencje na ten tydzień nie zostały jeszcze opublikowane.</p>
+        </Karta>
+      )}
+    </div>
+
+    <aside class="boczne">
+      <Karta tytul="Zauważyłeś błąd w intencji?" poziom={2}>
+        <p>Prosimy o pilny kontakt z parafią.</p>
+        <p>
+          <a href={parafia.telefonKomorkowy.href}>{parafia.telefonKomorkowy.wyswietlany}</a>
+          <br />
+          <a href={`mailto:${parafia.email}`}>{parafia.email}</a>
+        </p>
+      </Karta>
+      <Karta tytul="Ofiara za Mszę świętą" poziom={2}>
+        <p>
+          Osobiście w kościele lub w kancelarii, w opisanej kopercie albo przelewem na konto parafii:
+          <span class="konto">PLN {parafia.konto_pln}</span>
+        </p>
+        <p class="dopisek">z dopiskiem „ofiara za Mszę św. w dniu…”</p>
+      </Karta>
+    </aside>
+  </div>
+</Uklad>
+
+<style>
+  .uklad-intencji {
+    display: grid;
+    gap: var(--odstep-4);
+    align-items: start;
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 60rem) {
+    .uklad-intencji {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+
+  .tygodnie,
+  .boczne {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+  }
+
+  .boczne p {
+    margin: 0;
+  }
+
+  .konto {
+    display: block;
+    margin-top: var(--odstep-1);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dopisek {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

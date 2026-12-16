@@ -1,6 +1,7 @@
 ---
-// Ogłoszenia jednego tygodnia: data, niedziela, numerowane punkty z tematami (pigułki-linki do stron tematów).
-// Na stronie tematu: tylko wybrane punkty (zachowana numeracja) + link do pełnych ogłoszeń.
+// Ogłoszenia jednego tygodnia: data, niedziela, numerowane punkty z tematami (pigułki → strony tematów).
+// Na stronie tematu: tylko wybrane punkty (z numeracją z pełnych ogłoszeń) + link do całości.
+import { markdownInline } from '../lib/markdown';
 import { dataKrotka, type Punkt, type Temat, type Tydzien } from '../lib/tematy';
 import Karta from './Karta.astro';
 import Pigulka from './Pigulka.astro';
@@ -8,47 +9,58 @@ import Pigulka from './Pigulka.astro';
 interface Props {
   tydzien: Tydzien;
   tematy: Temat[];
-  bazowyAdres: string; // np. '/ogloszenia/'
   punkty?: { numer: number; punkt: Punkt }[]; // podzbiór (strona tematu)
-  aktywnyTemat?: string;
+  aktywnyTemat?: string; // id
+  maxPunktow?: number; // skrót (strona główna)
+  bezTytulu?: boolean; // gdy tytuł jest już w <h1> strony
 }
 
-const { tydzien, tematy, bazowyAdres, punkty, aktywnyTemat } = Astro.props;
-const lista = punkty ?? tydzien.punkty.map((punkt, i) => ({ numer: i + 1, punkt }));
-const nazwa = (slug: string) => tematy.find((t) => t.slug === slug)?.nazwa;
-const kotwica = `tydzien-${tydzien.data}`;
+const { tydzien, tematy, punkty, aktywnyTemat, maxPunktow, bezTytulu = false } = Astro.props;
+const wszystkie = punkty ?? tydzien.punkty.map((punkt, i) => ({ numer: i + 1, punkt }));
+const lista = maxPunktow ? wszystkie.slice(0, maxPunktow) : wszystkie;
+const temat = (id: string) => tematy.find((t) => t.id === id);
+const adresTygodnia = `/ogloszenia/${tydzien.data}/`;
+const skrocone = punkty !== undefined || lista.length < wszystkie.length;
 ---
 
 <Karta element="article" class="tydzien">
   <Pigulka>{dataKrotka(tydzien.data)}</Pigulka>
-  <h2 id={punkty ? undefined : kotwica} class="tydzien__tytul">
-    {tydzien.tytul}
-  </h2>
+  {!bezTytulu && (
+    <h2 class="tydzien__tytul">
+      <a href={adresTygodnia}>{tydzien.tytul}</a>
+    </h2>
+  )}
   <ol class="punkty">
     {lista.map(({ numer, punkt }) => (
       <li class="punkt" value={numer}>
-        <p class="punkt__tresc">{punkt.tresc}</p>
-        {punkt.tematy && punkt.tematy.length > 0 && (
+        <p class="punkt__tresc" set:html={markdownInline(punkt.tresc)} />
+        {punkt.tematy && punkt.tematy.some((id) => temat(id)) && (
           <ul class="punkt__tematy" aria-label="Tematy">
-            {punkt.tematy
-              .filter((s) => nazwa(s))
-              .map((s) => (
-                <li>
-                  <Pigulka href={`${bazowyAdres}temat/${s}/`} wariant="obrys" aktywna={s === aktywnyTemat}>
-                    {nazwa(s)}
-                  </Pigulka>
-                </li>
-              ))}
+            {punkt.tematy.map(temat).map(
+              (t) =>
+                t && (
+                  <li>
+                    <Pigulka
+                      href={`/ogloszenia/temat/${t.slug}/`}
+                      wariant="obrys"
+                      aktywna={t.id === aktywnyTemat}
+                    >
+                      {t.nazwa}
+                    </Pigulka>
+                  </li>
+                ),
+            )}
           </ul>
         )}
       </li>
     ))}
   </ol>
-  {punkty && (
-    <a href={`${bazowyAdres}#${kotwica}`} class="tydzien__calosc">
+  {skrocone && (
+    <a href={adresTygodnia} class="tydzien__calosc">
       Całe ogłoszenia z {dataKrotka(tydzien.data)} <span aria-hidden="true">→</span>
     </a>
   )}
+  <slot />
 </Karta>
 
 <style>
@@ -56,7 +68,15 @@ const kotwica = `tydzien-${tydzien.data}`;
     margin: 0;
     font-size: var(--tekst-h3);
     font-weight: 600;
-    scroll-margin-top: var(--odstep-4);
+  }
+
+  .tydzien__tytul a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .tydzien__tytul a:hover {
+    text-decoration: underline;
   }
 
   .punkty {

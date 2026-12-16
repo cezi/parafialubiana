@@ -5,12 +5,13 @@ import { formatujDate, lokalnyDoUTC } from '../lib/czas';
 export interface MszaDnia {
   godzina: string; // GG:MM
   intencje: string[];
-  uwaga?: string;
+  miejsce?: string | undefined;
+  uwaga?: string | undefined;
 }
 
 interface Props {
   data: string; // RRRR-MM-DD
-  swieto?: string;
+  swieto?: string | undefined;
   msze: MszaDnia[];
   dzisiaj?: boolean;
 }
@@ -30,7 +31,7 @@ const naglowek = opisDnia.charAt(0).toLocaleUpperCase('pl-PL') + opisDnia.slice(
     {msze.map((m) => (
       <li class="msza">
         <time class="msza__godzina" datetime={`${data}T${m.godzina.padStart(5, '0')}`}>
-          {m.godzina}
+          {m.godzina.replace(/^0(?=\d:)/, '')}
         </time>
         <div class="msza__tresc">
           {m.intencje.map((i) => (
