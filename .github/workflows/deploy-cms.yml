@@ -1,0 +1,58 @@
+name: Wdrożenie — logowanie do panelu (Sveltia CMS Additions)
+
+# Worker parafialubiana-cms (workers/cms). Wdraża się po zmianie na main — np. aktualizacji od Dependabota.
+on:
+  push:
+    branches: [main]
+    paths:
+      - workers/cms/**
+      - .github/workflows/deploy-cms.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cms
+  cancel-in-progress: false
+
+jobs:
+  wdrozenie:
+    name: Wdrożenie Workera parafialubiana-cms
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://parafialubiana-cms.parafialubiana.workers.dev
+    defaults:
+      run:
+        working-directory: workers/cms
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: workers/cms/package-lock.json
+
+      - run: npm ci
+
+      - name: Sprawdzenie konfiguracji (bez publikacji)
+        run: npx wrangler deploy --dry-run
+
+      - name: Wdrożenie
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Sprawdzenie po wdrożeniu
+        run: |
+          for i in 1 2 3 4 5 6; do
+            KOD=$(curl -s -o /dev/null -w '%{http_code}' https://parafialubiana-cms.parafialubiana.workers.dev/) && [ "$KOD" = 200 ] && break
+            sleep 10
+          done
+          echo "Worker logowania: HTTP $KOD"; [ "$KOD" = 200 ]

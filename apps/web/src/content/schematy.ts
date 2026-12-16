@@ -30,6 +30,11 @@ export const godzina = z
   .string({ error: 'Brak godziny' })
   .regex(RE_GODZINA, 'Godzina w formacie GG:MM, np. 18:00');
 
+/** Plik z biblioteki mediów panelu (public/uploads/…), np. /uploads/kronika/roraty.webp */
+export const plik = z
+  .string({ error: 'Brak pliku' })
+  .startsWith('/uploads/', 'Plik musi pochodzić z biblioteki mediów panelu (/uploads/…)');
+
 const tekst = (pole: string) =>
   z
     .string({ error: `Brak pola „${pole}”` })
@@ -97,7 +102,7 @@ export const intencje = z
   });
 
 // ---------- Wydarzenia (terminarz) ----------
-export const wydarzenia = (obraz: z.ZodType = z.string()) =>
+export const wydarzenia = (obraz: z.ZodType = plik) =>
   z
     .object({
       tytul: tekst('Tytuł'),
@@ -156,7 +161,7 @@ export const nekrologi = z
   });
 
 // ---------- Kronika (E2-9: potwierdzenie zgód przy zdjęciach) ----------
-export const kronika = (obraz: z.ZodType = z.string()) =>
+export const kronika = (obraz: z.ZodType = plik) =>
   z
     .object({
       tytul: tekst('Tytuł'),
@@ -177,11 +182,11 @@ export const kronika = (obraz: z.ZodType = z.string()) =>
     });
 
 // ---------- Biuletyn „Lubiano” ----------
-export const biuletyn = (obraz: z.ZodType = z.string()) =>
+export const biuletyn = (obraz: z.ZodType = plik) =>
   z.object({
     numer: tekst('Numer'),
     data: data,
-    pdf: tekst('Plik PDF').refine((p) => p.toLowerCase().endsWith('.pdf'), 'Biuletyn musi być plikiem PDF'),
+    pdf: plik.refine((p) => p.toLowerCase().endsWith('.pdf'), 'Biuletyn musi być plikiem PDF'),
     okladka: obraz.optional(),
     spis_tresci: z.array(z.string()).default([]),
   });
@@ -199,7 +204,7 @@ export const grupy = z.object({
 export const strony = z.object({
   tytul: tekst('Tytuł'),
   opis: z.string().optional(),
-  dokumenty: z.array(z.object({ nazwa: tekst('Nazwa dokumentu'), plik: tekst('Plik') })).default([]),
+  dokumenty: z.array(z.object({ nazwa: tekst('Nazwa dokumentu'), plik: plik })).default([]),
 });
 
 // ---------- Ustawienia ----------
