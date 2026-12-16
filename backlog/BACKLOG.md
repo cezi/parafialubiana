@@ -21,6 +21,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | D-13 | Repo publiczne, CSV z ankiety poza repo | decyzja, infra | done | #13 |
 | D-14 | Bez e-mail i SMS — tylko Web Push | decyzja, push | done | #14 |
 | D-15 | Filtrowanie ogłoszeń po tematach: wariant A (strony tematyczne) | decyzja, cms | done | #71 |
+| D-16 | Dane osobowe w treściach: repo publiczne + zgoda przy intencjach, polityka prywatności, zasady redakcyjne | decyzja, cms | done | |
 
 ## Etap 0 — Przygotowanie i spike'i
 

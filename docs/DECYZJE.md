@@ -259,6 +259,26 @@ Model ogłoszeń: 1 plik na tydzień z listą punktów (D-09) — temat dostaje 
 
 ---
 
+### D-16. Dane osobowe w treściach a publiczne repozytorium (2026-12-16)
+
+Sveltia zapisuje treści jako pliki w repozytorium, więc trafiają do publicznej historii Gita na stałe:
+intencje (imiona i nazwiska zmarłych i żyjących, zamawiający, okazje, „o zdrowie”), nekrologi, opiekunowie grup,
+osoba pierwszego kontaktu, zdjęcia w Kronice, autor zmian.
+
+| Opcja | Konsekwencje |
+|---|---|
+| Repo prywatne | darmowe (GitHub Free), ale bez darmowego CodeQL i blokady wypychania sekretów — zamiennik: gitleaks/Semgrep w CI |
+| Dwa repozytoria (kod publiczny, treści prywatne) | zachowuje CodeQL; ok. 1 dzień pracy więcej, dwa repo w panelu i CI |
+| **Zostaje publiczne** | treści trwale w publicznej historii; usunięcie z historii praktycznie niewykonalne |
+
+**Decyzja (2026-12-16): repo zostaje publiczne.** Warunki:
+1. **Polityka prywatności** (E5-5): informacja o publikacji intencji, nekrologów i zdjęć na stronie i w aplikacji oraz o ich trwałym zapisie w historii zmian strony.
+2. **Zgoda przy przyjmowaniu intencji** (kancelaria): np. zdanie w zeszycie intencji lub na kartce — „Zamawiając intencję, zgadzam się na jej publikację na stronie i w aplikacji parafii”. Wzór — E5-5.
+3. **Zasada redakcyjna** (instrukcja redaktora, E5-8): w intencjach za osoby żyjące, zwłaszcza „o zdrowie”, tylko imię, bez nazwiska; nekrologi — gdy rodzina sobie nie życzy, nie publikujemy (zasada z 25.11).
+4. Na stronie intencje widoczne w bieżącym i następnym tygodniu (bez publicznego archiwum intencji) — do potwierdzenia w E2-3.
+
+---
+
 ## Podsumowanie rekomendacji (stan sprzed decyzji — wybory powyżej przy każdej decyzji)
 
 | ID | Temat | Rekomendacja |
