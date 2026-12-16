@@ -30,6 +30,7 @@ describe('daty i godziny', () => {
 
   it('godzina GG:MM', () => {
     expect(s.godzina.parse('8:30')).toBe('8:30');
+    expect(s.godzina.parse('16:30:00')).toBe('16:30'); // zapis z panelu z sekundami
     expect(bledy(s.godzina, '18.00')).toEqual(['Godzina w formacie GG:MM, np. 18:00']);
     expect(bledy(s.godzina, '24:00')).toHaveLength(1);
   });
