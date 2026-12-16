@@ -1,0 +1,33 @@
+// Kolekcje treści (E2-1) — pliki w src/content/, edytowane w Sveltia CMS (E2-2). Schematy: src/content/schematy.ts.
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import * as s from './content/schematy';
+
+const BAZA = './src/content';
+const katalog = (nazwa: string, wzorzec = '**/*.{yml,yaml}') =>
+  glob({ pattern: wzorzec, base: `${BAZA}/${nazwa}` });
+const plikUstawien = (nazwa: string) => glob({ pattern: `${nazwa}.yml`, base: `${BAZA}/ustawienia` });
+
+export const collections = {
+  ogloszenia: defineCollection({ loader: katalog('ogloszenia'), schema: s.ogloszenia }),
+  intencje: defineCollection({ loader: katalog('intencje'), schema: s.intencje }),
+  wydarzenia: defineCollection({
+    loader: katalog('wydarzenia', '**/*.md'),
+    schema: ({ image }) => s.wydarzenia(image()),
+  }),
+  nekrologi: defineCollection({ loader: katalog('nekrologi'), schema: s.nekrologi }),
+  kronika: defineCollection({
+    loader: katalog('kronika', '**/*.md'),
+    schema: ({ image }) => s.kronika(image()),
+  }),
+  biuletyn: defineCollection({ loader: katalog('biuletyn'), schema: ({ image }) => s.biuletyn(image()) }),
+  grupy: defineCollection({ loader: katalog('grupy', '**/*.md'), schema: s.grupy }),
+  strony: defineCollection({ loader: katalog('strony', '**/*.md'), schema: s.strony }),
+
+  // Ustawienia: po jednym pliku YAML na obszar
+  parafia: defineCollection({ loader: plikUstawien('parafia'), schema: s.ustawieniaParafia }),
+  msze: defineCollection({ loader: plikUstawien('msze'), schema: s.ustawieniaMsze }),
+  tematy: defineCollection({ loader: plikUstawien('tematy'), schema: s.ustawieniaTematy }),
+  duszpasterze: defineCollection({ loader: plikUstawien('duszpasterze'), schema: s.ustawieniaDuszpasterze }),
+  cmentarz: defineCollection({ loader: plikUstawien('cmentarz'), schema: s.ustawieniaCmentarz }),
+};

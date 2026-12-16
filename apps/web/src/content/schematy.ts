@@ -1,0 +1,279 @@
+// Schematy treści (E2-1). Komunikaty błędów po polsku — trafiają do logu CI, gdy wpis z panelu jest niepoprawny.
+// Daty w treściach: czas lokalny parafii (Europe/Warsaw), format RRRR-MM-DD; godziny GG:MM.
+import { z } from 'astro/zod';
+
+const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
+const RE_GODZINA = /^([01]?\d|2[0-3]):[0-5]\d$/;
+
+function poprawnaData(d: string): boolean {
+  const t = new Date(`${d}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+}
+
+const dzienTygodnia = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay(); // 0 = niedziela
+const plusDni = (d: string, n: number) => {
+  const t = new Date(`${d}T00:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+
+/** Data RRRR-MM-DD. YAML zamienia niecytowane daty na obiekt Date — sprowadzamy je z powrotem do tekstu. */
+export const data = z.preprocess(
+  (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v),
+  z
+    .string({ error: 'Brak daty' })
+    .regex(RE_DATA, 'Data w formacie RRRR-MM-DD, np. 2026-11-29')
+    .refine((d) => !RE_DATA.test(d) || poprawnaData(d), 'Taka data nie istnieje'),
+);
+
+export const godzina = z
+  .string({ error: 'Brak godziny' })
+  .regex(RE_GODZINA, 'Godzina w formacie GG:MM, np. 18:00');
+
+const tekst = (pole: string) =>
+  z
+    .string({ error: `Brak pola „${pole}”` })
+    .trim()
+    .min(1, `Pole „${pole}” jest puste`);
+
+// ---------- Ogłoszenia (1 plik na tydzień, D-09) ----------
+export const ogloszenia = z.object({
+  data: data,
+  tytul: tekst('Tytuł'),
+  punkty: z
+    .array(
+      z.object({
+        tresc: tekst('Treść punktu'),
+        tematy: z.array(z.string()).default([]), // identyfikatory z ustawień „tematy” (D-15)
+      }),
+    )
+    .min(1, 'Ogłoszenia muszą mieć co najmniej jeden punkt'),
+  wyroznione: z.boolean().default(false),
+  opublikowane: z.boolean().default(true),
+  powiadomienie: z.boolean().default(true), // push po publikacji (E4)
+});
+
+// ---------- Intencje (1 plik na tydzień) ----------
+export const intencje = z
+  .object({
+    tydzien_od: data.refine((d) => dzienTygodnia(d) === 1, 'Tydzień intencji zaczyna się w poniedziałek'),
+    dni: z
+      .array(
+        z.object({
+          data: data,
+          swieto: z.string().optional(),
+          msze: z
+            .array(
+              z.object({
+                godzina: godzina,
+                miejsce: z.string().optional(),
+                intencje: z.array(tekst('Intencja')).min(1, 'Msza bez intencji — wpisz np. „Za parafian”'),
+                uwaga: z.string().optional(),
+              }),
+            )
+            .min(1, 'Dzień bez Mszy — usuń go albo dodaj Mszę'),
+        }),
+      )
+      .min(1, 'Tydzień intencji jest pusty'),
+  })
+  .superRefine((t, ctx) => {
+    const koniec = plusDni(t.tydzien_od, 6);
+    const widziane = new Set<string>();
+    t.dni.forEach((d, i) => {
+      if (d.data < t.tydzien_od || d.data > koniec)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dni', i, 'data'],
+          message: `Dzień ${d.data} jest poza tygodniem ${t.tydzien_od}–${koniec}`,
+        });
+      if (widziane.has(d.data))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dni', i, 'data'],
+          message: `Dzień ${d.data} występuje dwa razy`,
+        });
+      widziane.add(d.data);
+    });
+  });
+
+// ---------- Wydarzenia (terminarz) ----------
+export const wydarzenia = (obraz: z.ZodType = z.string()) =>
+  z
+    .object({
+      tytul: tekst('Tytuł'),
+      data: data,
+      godzina: godzina.optional(), // brak = całodniowe
+      koniec_data: data.optional(),
+      koniec_godzina: godzina.optional(),
+      miejsce: z.string().optional(),
+      grafika: obraz.optional(),
+      status: z.enum(['planowane', 'odwolane']).default('planowane'),
+      // co-miesiac = ten sam dzień tygodnia w miesiącu, np. II niedziela
+      cyklicznosc: z.enum(['brak', 'co-tydzien', 'co-miesiac']).default('brak'),
+      cyklicznosc_do: data.optional(),
+      przypomnienie: z.enum(['brak', 'dzien-wczesniej', 'w-dniu']).default('brak'), // push (D-08)
+    })
+    .superRefine((w, ctx) => {
+      if (w.koniec_data && w.koniec_data < w.data)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['koniec_data'],
+          message: 'Koniec wydarzenia przed jego początkiem',
+        });
+      if (w.cyklicznosc !== 'brak' && !w.cyklicznosc_do)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cyklicznosc_do'],
+          message: 'Wydarzenie cykliczne — podaj, do kiedy się powtarza',
+        });
+      if (w.cyklicznosc_do && w.cyklicznosc_do < w.data)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cyklicznosc_do'],
+          message: 'Koniec powtarzania przed pierwszym terminem',
+        });
+    });
+
+// ---------- Nekrologi (zasady parafii z 25.11) ----------
+const termin = z.object({ data: data, godzina: godzina, miejsce: z.string().optional() });
+export const nekrologi = z
+  .object({
+    imie_nazwisko: tekst('Imię i nazwisko'),
+    wiek: z.number().int().min(0).max(130).optional(),
+    data_smierci: data,
+    pogrzeb: termin.extend({ miejsce: tekst('Miejsce pogrzebu') }),
+    rozaniec: termin.optional(),
+    miejsce_pochowku: z.string().optional(),
+    powiadomienie: z.boolean().default(false), // decyzja przy każdym nekrologu
+  })
+  .superRefine((n, ctx) => {
+    if (n.pogrzeb.data < n.data_smierci)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['pogrzeb', 'data'],
+        message: 'Data pogrzebu przed datą śmierci',
+      });
+  });
+
+// ---------- Kronika (E2-9: potwierdzenie zgód przy zdjęciach) ----------
+export const kronika = (obraz: z.ZodType = z.string()) =>
+  z
+    .object({
+      tytul: tekst('Tytuł'),
+      data: data,
+      zdjecia: z.array(z.object({ plik: obraz, opis: z.string().optional() })).default([]),
+      zgoda_na_zdjecia: z
+        .enum(['brak-rozpoznawalnych-dzieci', 'duza-grupa', 'pisemne-zgody-rodzicow'])
+        .optional(),
+    })
+    .superRefine((k, ctx) => {
+      if (k.zdjecia.length > 0 && !k.zgoda_na_zdjecia)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['zgoda_na_zdjecia'],
+          message:
+            'Wpis ze zdjęciami: potwierdź, że nie ma na nich rozpoznawalnych dzieci, to duża grupa albo parafia ma pisemne zgody rodziców',
+        });
+    });
+
+// ---------- Biuletyn „Lubiano” ----------
+export const biuletyn = (obraz: z.ZodType = z.string()) =>
+  z.object({
+    numer: tekst('Numer'),
+    data: data,
+    pdf: tekst('Plik PDF').refine((p) => p.toLowerCase().endsWith('.pdf'), 'Biuletyn musi być plikiem PDF'),
+    okladka: obraz.optional(),
+    spis_tresci: z.array(z.string()).default([]),
+  });
+
+// ---------- Grupy i strony ----------
+export const grupy = z.object({
+  nazwa: tekst('Nazwa'),
+  kolejnosc: z.number().int().default(100),
+  spotkania: z.string().optional(),
+  opiekun: z.string().optional(),
+  kontakt: z.string().optional(),
+  aktywna: z.boolean().default(true),
+});
+
+export const strony = z.object({
+  tytul: tekst('Tytuł'),
+  opis: z.string().optional(),
+  dokumenty: z.array(z.object({ nazwa: tekst('Nazwa dokumentu'), plik: tekst('Plik') })).default([]),
+});
+
+// ---------- Ustawienia ----------
+const telefon = z.string().regex(/^[+\d][\d ]{6,}$/, 'Numer telefonu: cyfry i spacje, np. 511 164 621');
+
+export const ustawieniaParafia = z.object({
+  nazwa: tekst('Nazwa'),
+  nazwa_krotka: tekst('Nazwa krótka'),
+  miejscowosc: tekst('Miejscowość'),
+  miejscowosc_miejscownik: tekst('Miejscowość (w…)'),
+  diecezja: tekst('Diecezja'),
+  ulica: tekst('Ulica'),
+  kod_miasto: z.string().regex(/^\d{2}-\d{3} .+/, 'Kod i miejscowość, np. 83-407 Łubiana'),
+  telefon_komorkowy: telefon,
+  telefon_stacjonarny: telefon,
+  email: z.email('Niepoprawny adres e-mail'),
+  proboszcz: tekst('Proboszcz'),
+  kancelaria: tekst('Godziny kancelarii'),
+  bank: tekst('Bank'),
+  konto_pln: z.string().regex(/^\d{2}( \d{4}){6}$/, 'Numer konta: 26 cyfr w grupach, np. 31 1160 2202 …'),
+  konto_eur: z
+    .string()
+    .regex(/^\d{2}( \d{4}){6}$/, 'Numer konta: 26 cyfr w grupach')
+    .optional(),
+  dopisek_przelewu: z.string().optional(),
+  wplaty_online: z.url('Adres strony wpłat online').optional(),
+});
+
+export const ustawieniaMsze = z.object({
+  niedziele: z.array(godzina).min(1, 'Podaj godziny Mszy w niedziele'),
+  dni_powszednie: z.array(godzina).min(1, 'Podaj godziny Mszy w dni powszednie'),
+  uwagi: z.string().optional(),
+});
+
+export const ustawieniaTematy = z
+  .object({
+    tematy: z.array(z.object({ id: tekst('Identyfikator'), nazwa: tekst('Nazwa tematu') })),
+  })
+  .superRefine((t, ctx) => {
+    const id = new Set<string>();
+    const nazwy = new Set<string>();
+    t.tematy.forEach((x, i) => {
+      if (id.has(x.id))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tematy', i, 'id'],
+          message: 'Powtórzony identyfikator tematu',
+        });
+      const n = x.nazwa.toLocaleLowerCase('pl-PL');
+      if (nazwy.has(n))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tematy', i, 'nazwa'],
+          message: `Temat „${x.nazwa}” jest już na liście`,
+        });
+      id.add(x.id);
+      nazwy.add(n);
+    });
+  });
+
+export const ustawieniaDuszpasterze = z.object({
+  proboszczowie: z.array(
+    z.object({
+      imie_nazwisko: tekst('Imię i nazwisko'),
+      od: z.string().regex(/^\d{4}$/, 'Rok, np. 1983'),
+      do: z
+        .string()
+        .regex(/^\d{4}$/, 'Rok, np. 2008')
+        .optional(),
+    }),
+  ),
+});
+
+export const ustawieniaCmentarz = z.object({
+  wyszukiwarka_grobow: z.url('Adres wyszukiwarki grobów').optional(),
+  informacje: z.string().optional(),
+});
