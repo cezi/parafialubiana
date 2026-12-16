@@ -1,4 +1,4 @@
-// Kolekcje treści (E2-1) — pliki w src/content/, edytowane w Sveltia CMS (E2-2). Schematy: src/content/schematy.ts.
+// Kolekcje treści (E2-1). Zdjęcia i pliki: public/uploads/ (biblioteka mediów panelu), nie optymalizator Astro — pliki w src/content/, edytowane w Sveltia CMS (E2-2). Schematy: src/content/schematy.ts.
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import * as s from './content/schematy';
@@ -13,14 +13,14 @@ export const collections = {
   intencje: defineCollection({ loader: katalog('intencje'), schema: s.intencje }),
   wydarzenia: defineCollection({
     loader: katalog('wydarzenia', '**/*.md'),
-    schema: ({ image }) => s.wydarzenia(image()),
+    schema: s.wydarzenia(),
   }),
   nekrologi: defineCollection({ loader: katalog('nekrologi'), schema: s.nekrologi }),
   kronika: defineCollection({
     loader: katalog('kronika', '**/*.md'),
-    schema: ({ image }) => s.kronika(image()),
+    schema: s.kronika(),
   }),
-  biuletyn: defineCollection({ loader: katalog('biuletyn'), schema: ({ image }) => s.biuletyn(image()) }),
+  biuletyn: defineCollection({ loader: katalog('biuletyn'), schema: s.biuletyn() }),
   grupy: defineCollection({ loader: katalog('grupy', '**/*.md'), schema: s.grupy }),
   strony: defineCollection({ loader: katalog('strony', '**/*.md'), schema: s.strony }),
 

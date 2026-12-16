@@ -115,14 +115,14 @@ describe('nekrologi', () => {
 describe('kronika (E2-9)', () => {
   const K = s.kronika();
   it('zdjęcia wymagają potwierdzenia zgód; bez zdjęć — nie', () => {
-    expect(bledy(K, { tytul: 'Roraty', data: '2026-12-07', zdjecia: [{ plik: 'a.webp' }] })[0]).toMatch(
-      /pisemne zgody rodziców/,
-    );
+    expect(
+      bledy(K, { tytul: 'Roraty', data: '2026-12-07', zdjecia: [{ plik: '/uploads/kronika/a.webp' }] })[0],
+    ).toMatch(/pisemne zgody rodziców/);
     expect(
       K.safeParse({
         tytul: 'Roraty',
         data: '2026-12-07',
-        zdjecia: [{ plik: 'a.webp' }],
+        zdjecia: [{ plik: '/uploads/kronika/a.webp' }],
         zgoda_na_zdjecia: 'duza-grupa',
       }).success,
     ).toBe(true);

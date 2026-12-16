@@ -1,0 +1,21 @@
+---
+// Panel treści (Sveltia CMS z npm, logowanie przez Sveltia CMS Additions). CSP dla /admin/: public/_headers.
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Panel treści — Parafia Łubiana</title>
+  </head>
+  <body>
+    <script>
+      import { init } from '@sveltia/cms';
+      import { konfiguracja } from '../../cms/konfiguracja';
+
+      void init({ config: konfiguracja });
+    </script>
+  </body>
+</html>
