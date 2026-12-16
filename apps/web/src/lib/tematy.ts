@@ -1,32 +1,58 @@
-// Tematy ogłoszeń (D-15, wariant A): tag przy każdym punkcie ogłoszeń, strony tematyczne /ogloszenia/temat/<slug>/.
-// E2-11: lista tematów w ustawieniach edytowanych w Sveltia CMS; tu lista startowa do akceptacji parafii.
+// Tematy ogłoszeń (D-15, wariant A; E2-11): punkty ogłoszeń przechowują stały identyfikator tematu (UUID z panelu),
+// adres strony tematu /ogloszenia/temat/<slug>/ powstaje z nazwy.
 
 export interface Temat {
-  slug: string; // stały identyfikator w adresie i w treściach — zmiana nazwy nie zmienia sluga
+  id: string;
   nazwa: string;
+  slug: string;
 }
 
 export interface Punkt {
   tresc: string;
-  tematy?: string[]; // slugi tematów; nieobowiązkowe
+  tematy?: string[]; // identyfikatory tematów
 }
 
 export interface Tydzien {
-  data: string; // RRRR-MM-DD (niedziela)
+  data: string; // RRRR-MM-DD
   tytul: string;
   punkty: Punkt[];
 }
 
-export const TEMATY_STARTOWE: Temat[] = [
-  { slug: 'msze-i-nabozenstwa', nazwa: 'Msze i nabożeństwa' },
-  { slug: 'sakramenty', nazwa: 'Sakramenty' },
-  { slug: 'dzieci-i-mlodziez', nazwa: 'Dzieci i młodzież' },
-  { slug: 'dziela-milosierdzia', nazwa: 'Dzieła Miłosierdzia' },
-  { slug: 'cmentarz', nazwa: 'Cmentarz' },
-  { slug: 'kolekty-i-ofiary', nazwa: 'Kolekty i ofiary' },
-  { slug: 'wydarzenia', nazwa: 'Wydarzenia' },
-  { slug: 'koleda', nazwa: 'Kolęda' },
-];
+const POLSKIE: Record<string, string> = {
+  ą: 'a',
+  ć: 'c',
+  ę: 'e',
+  ł: 'l',
+  ń: 'n',
+  ó: 'o',
+  ś: 's',
+  ź: 'z',
+  ż: 'z',
+};
+
+/** „Msze i nabożeństwa” → „msze-i-nabozenstwa” */
+export function slugTematu(nazwa: string): string {
+  return (
+    nazwa
+      .toLocaleLowerCase('pl-PL')
+      .replace(/[ąćęłńóśźż]/g, (z) => POLSKIE[z]!)
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'temat'
+  );
+}
+
+/** Lista tematów z ustawień → tematy z unikatowymi adresami. */
+export function tematyZUstawien(lista: { id: string; nazwa: string }[]): Temat[] {
+  const uzyte = new Set<string>();
+  return lista.map(({ id, nazwa }) => {
+    let slug = slugTematu(nazwa);
+    for (let i = 2; uzyte.has(slug); i++) slug = `${slugTematu(nazwa)}-${i}`;
+    uzyte.add(slug);
+    return { id, nazwa, slug };
+  });
+}
 
 export interface WpisTematu {
   tydzien: Tydzien;
@@ -34,14 +60,14 @@ export interface WpisTematu {
 }
 
 /** Punkty z danym tematem, pogrupowane po tygodniach (najnowsze najpierw), z numeracją z pełnych ogłoszeń. */
-export function punktyTematu(tygodnie: Tydzien[], slug: string): WpisTematu[] {
+export function punktyTematu(tygodnie: Tydzien[], id: string): WpisTematu[] {
   return [...tygodnie]
     .sort((a, b) => b.data.localeCompare(a.data))
     .map((tydzien) => ({
       tydzien,
       punkty: tydzien.punkty
         .map((punkt, i) => ({ numer: i + 1, punkt }))
-        .filter(({ punkt }) => punkt.tematy?.includes(slug)),
+        .filter(({ punkt }) => punkt.tematy?.includes(id)),
     }))
     .filter((w) => w.punkty.length > 0);
 }
@@ -51,14 +77,14 @@ export function tematyZLiczba(tygodnie: Tydzien[], tematy: Temat[]): (Temat & { 
   return tematy
     .map((t) => ({
       ...t,
-      liczba: tygodnie.reduce((n, w) => n + w.punkty.filter((p) => p.tematy?.includes(t.slug)).length, 0),
+      liczba: tygodnie.reduce((n, w) => n + w.punkty.filter((p) => p.tematy?.includes(t.id)).length, 0),
     }))
     .filter((t) => t.liczba > 0);
 }
 
-/** Slugi użyte w treściach, których nie ma na liście (np. temat usunięty w CMS) — do walidacji w CI. */
+/** Identyfikatory użyte w ogłoszeniach, których nie ma na liście (temat usunięty w panelu) — ostrzeżenie przy budowaniu. */
 export function nieznaneTematy(tygodnie: Tydzien[], tematy: Temat[]): string[] {
-  const znane = new Set(tematy.map((t) => t.slug));
+  const znane = new Set(tematy.map((t) => t.id));
   return [...new Set(tygodnie.flatMap((w) => w.punkty.flatMap((p) => p.tematy ?? [])))].filter(
     (s) => !znane.has(s),
   );

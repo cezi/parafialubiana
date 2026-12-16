@@ -5,10 +5,13 @@ import type { GetStaticPaths } from 'astro';
 import Uklad from '../layouts/Uklad.astro';
 import { DZIAL_PARAFIA, PARAFIA_HUB, etykietaDla, wszystkieAdresy } from '../lib/nawigacja';
 
-export const getStaticPaths = (() =>
-  wszystkieAdresy()
-    .filter((a) => a !== '/')
-    .map((a) => ({ params: { wkrotce: a.replace(/^\/|\/$/g, '') } }))) satisfies GetStaticPaths;
+export const getStaticPaths = (() => {
+  // Adresy z gotowymi stronami w src/pages/ — nie generujemy dla nich zastępczych (lista wewnątrz: Astro izoluje tę funkcję).
+  const gotowe = new Set(['/', '/ogloszenia/', '/intencje-mszalne/', '/nabozenstwa/']);
+  return wszystkieAdresy()
+    .filter((a) => !gotowe.has(a))
+    .map((a) => ({ params: { wkrotce: a.replace(/^\/|\/$/g, '') } }));
+}) satisfies GetStaticPaths;
 
 const sciezka = Astro.url.pathname;
 const tytul = etykietaDla(sciezka) ?? 'Strona w przygotowaniu';

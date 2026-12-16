@@ -1,7 +1,9 @@
 ---
 // Stopka (prototyp: 4 kolumny na komputerze). „Aplikacja parafii” z przyciskiem instalacji — E3-3.
-import { PARAFIA } from '../dane/parafia';
+import { daneParafii } from '../lib/tresci';
 import { STOPKA_LINKI } from '../lib/nawigacja';
+
+const PARAFIA = await daneParafii();
 
 const rok = new Date().getFullYear();
 ---
@@ -11,7 +13,7 @@ const rok = new Date().getFullYear();
     <div class="stopka__kolumna">
       <p class="stopka__tytul">{PARAFIA.nazwa}</p>
       <address>
-        {PARAFIA.adres.ulica}, {PARAFIA.adres.kodMiasto}
+        {PARAFIA.ulica}, {PARAFIA.kod_miasto}
         <br />
         {PARAFIA.diecezja}
       </address>
@@ -33,7 +35,7 @@ const rok = new Date().getFullYear();
       <p>
         {PARAFIA.bank}
         <br />
-        <span class="stopka__konto">{PARAFIA.kontoPLN}</span>
+        <span class="stopka__konto">{PARAFIA.konto_pln}</span>
       </p>
     </div>
 
@@ -48,7 +50,7 @@ const rok = new Date().getFullYear();
     </nav>
   </div>
   <p class="stopka__prawa kontener">
-    © {rok} {PARAFIA.nazwa} w {PARAFIA.miejscowoscMiejscownik}
+    © {rok} {PARAFIA.nazwa} w {PARAFIA.miejscowosc_miejscownik}
   </p>
 </footer>
 

@@ -1,7 +1,9 @@
 ---
 // Karta „Kontakt z parafią” z prototypu: duże kafle „Zadzwoń” i „Napisz” (Start, Kancelaria).
-import { PARAFIA } from '../dane/parafia';
+import { daneParafii } from '../lib/tresci';
 import Karta from './Karta.astro';
+
+const PARAFIA = await daneParafii();
 ---
 
 <Karta tytul="Kontakt z parafią" link={{ etykieta: 'Kancelaria', href: '/kancelaria-parafialna/' }}>
@@ -19,7 +21,7 @@ import Karta from './Karta.astro';
   <p class="dopisek">
     Tel. stacjonarny <a href={PARAFIA.telefonStacjonarny.href}>{PARAFIA.telefonStacjonarny.wyswietlany}</a>
     {' · '}
-    {PARAFIA.adres.ulica}, {PARAFIA.miejscowosc}
+    {PARAFIA.ulica}, {PARAFIA.miejscowosc}
   </p>
 </Karta>
 

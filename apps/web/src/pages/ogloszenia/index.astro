@@ -1,0 +1,78 @@
+---
+// Ogłoszenia: filtry tematów (D-15), najnowsze w całości, archiwum wcześniejszych tygodni.
+import FiltrTematow from '../../components/FiltrTematow.astro';
+import Karta from '../../components/Karta.astro';
+import PrzyciskiAkcji from '../../components/PrzyciskiAkcji.astro';
+import TydzienOgloszen from '../../components/TydzienOgloszen.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { dataKrotka, tematyZLiczba } from '../../lib/tematy';
+import { ogloszenia, tematy } from '../../lib/tresci';
+
+const tygodnie = await ogloszenia();
+const listaTematow = await tematy();
+const [najnowsze, ...wczesniejsze] = tygodnie;
+---
+
+<Uklad
+  tytul="Ogłoszenia parafialne"
+  opis="Ogłoszenia duszpasterskie parafii w Łubianie — bieżące i archiwalne."
+>
+  <h1>Ogłoszenia parafialne</h1>
+  <FiltrTematow tematy={tematyZLiczba(tygodnie, listaTematow)} />
+
+  <div class="tresc-ogloszen">
+    {najnowsze ? (
+      <TydzienOgloszen tydzien={najnowsze} tematy={listaTematow}>
+        <PrzyciskiAkcji
+          udostepnij={{ tytul: `Ogłoszenia parafialne — ${dataKrotka(najnowsze.data)}` }}
+          drukuj
+        />
+      </TydzienOgloszen>
+    ) : (
+      <p>Ogłoszenia pojawią się wkrótce.</p>
+    )}
+
+    {wczesniejsze.length > 0 && (
+      <Karta tytul="Wcześniejsze ogłoszenia">
+        <ul class="archiwum">
+          {wczesniejsze.map((t) => (
+            <li>
+              <a href={`/ogloszenia/${t.data}/`}>
+                <span class="archiwum__data">{dataKrotka(t.data)}</span> {t.tytul}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Karta>
+    )}
+  </div>
+</Uklad>
+
+<style>
+  .tresc-ogloszen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+    max-width: var(--szerokosc-tekstu);
+    margin-top: var(--odstep-5);
+  }
+
+  .archiwum {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .archiwum a {
+    display: inline-block;
+    min-height: 1.75rem;
+  }
+
+  .archiwum__data {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+</style>

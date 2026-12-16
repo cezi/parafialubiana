@@ -52,7 +52,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 |---|---|---|---|---|
 | E2-1 | Schematy Content Collections + walidacja w CI | cms | done | #27 |
 | E2-2 | Konfiguracja Sveltia CMS | cms | done | #28 |
-| E2-3 | Widoki: Start, Ogłoszenia, Intencje, Msze i nabożeństwa | frontend | todo | #29 |
+| E2-3 | Widoki: Start, Ogłoszenia, Intencje, Msze i nabożeństwa | frontend | done | #29 |
 | E2-4 | Terminarz (lista, miesiąc, ICS, cykliczność) | frontend | todo | #30 |
 | E2-5 | Strony parafii (kancelaria, Duszpasterze, grupy, historia, cmentarz, biuletyn, ochrona dzieci, RODO) | frontend, cms | todo | #31 |
 | E2-6 | Nekrologi | frontend, cms | todo | #32 |
@@ -60,7 +60,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E2-8 | SEO | frontend | todo | #34 |
 | E2-9 | Kronika parafii | frontend, cms | todo | #35 |
 | E2-10 | Wzór pisemnej zgody rodziców na publikację zdjęć dzieci | cms | todo | #68 |
-| E2-11 | Tematy ogłoszeń: lista w panelu, filtry, strony tematów | frontend, cms | todo | #72 |
+| E2-11 | Tematy ogłoszeń: lista w panelu, filtry, strony tematów | frontend, cms | done | #72 |
 
 ## Etap 3 — PWA
 

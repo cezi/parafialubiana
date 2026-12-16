@@ -1,14 +1,203 @@
 ---
+// Strona główna (prototyp „Tradycja”): najbliższa Msza, stały porządek, ogłoszenia, kontakt, ochrona dzieci, ofiary.
+import Karta from '../components/Karta.astro';
+import KontaktParafii from '../components/KontaktParafii.astro';
+import NajblizszaMsza from '../components/NajblizszaMsza.astro';
+import TydzienOgloszen from '../components/TydzienOgloszen.astro';
 import Uklad from '../layouts/Uklad.astro';
-import { formatujDate } from '../lib/czas';
+import { OCHRONA_DZIECI } from '../lib/nawigacja';
+import { daneParafii, godzinyMszy, nadchodzaceMsze, ogloszenia, tematy } from '../lib/tresci';
 
-const zbudowano = formatujDate(new Date());
+const parafia = await daneParafii();
+const msze = await godzinyMszy();
+const nadchodzace = await nadchodzaceMsze();
+const [najnowsze] = await ogloszenia();
+const listaTematow = await tematy();
+const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', ');
 ---
 
 <Uklad>
-  <h1>Parafia św. Maksymiliana Marii Kolbego w Łubianie</h1>
-  <p>Nowa strona parafii jest w przygotowaniu.</p>
-  <p>
-    <small>Wersja z dnia: {zbudowano}</small>
-  </p>
+  <h1 class="sr-only">
+    {parafia.nazwa} w {parafia.miejscowosc_miejscownik}
+  </h1>
+
+  <div class="siatka">
+    <div class="kolumna">
+      <NajblizszaMsza msze={nadchodzace} />
+
+      <Karta
+        tytul="Stały porządek Mszy"
+        link={{ etykieta: 'Nabożeństwa i sakramenty', href: '/nabozenstwa/' }}
+      >
+        <dl class="porzadek">
+          <div>
+            <dt>Niedziele</dt>
+            <dd>{godz(msze.niedziele)}</dd>
+          </div>
+          <div>
+            <dt>Dni powszednie</dt>
+            <dd>{godz(msze.dni_powszednie)}</dd>
+          </div>
+          <div>
+            <dt>Kancelaria</dt>
+            <dd>po każdej Mszy w dni powszednie</dd>
+          </div>
+        </dl>
+      </Karta>
+    </div>
+
+    <div class="kolumna">
+      {najnowsze ? (
+        <section aria-labelledby="ogloszenia-start" class="ogloszenia">
+          <div class="ogloszenia__naglowek">
+            <h2 id="ogloszenia-start">Ogłoszenia parafialne</h2>
+            <a href="/ogloszenia/">
+              Wszystkie <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <TydzienOgloszen
+            tydzien={najnowsze}
+            tematy={listaTematow}
+            {...(najnowsze.wyroznione ? {} : { maxPunktow: 4 })}
+          />
+        </section>
+      ) : (
+        <Karta tytul="Ogłoszenia parafialne">
+          <p>Ogłoszenia pojawią się wkrótce.</p>
+        </Karta>
+      )}
+    </div>
+
+    <div class="kolumna">
+      <KontaktParafii />
+
+      <Karta wariant="akcent" tytul={OCHRONA_DZIECI.etykieta}>
+        <p class="ochrona">Standardy, osoba pierwszego kontaktu i telefony zaufania.</p>
+        <a href={OCHRONA_DZIECI.href} class="ochrona__link">
+          Przejdź <span aria-hidden="true">→</span>
+        </a>
+      </Karta>
+
+      <Karta tytul="Ofiary na rzecz parafii">
+        <p class="konto">
+          {parafia.bank}
+          <br />
+          <span class="konto__numer">PLN {parafia.konto_pln}</span>
+          {parafia.konto_eur && (
+            <>
+              <br />
+              <span class="konto__numer">EUR {parafia.konto_eur}</span>
+            </>
+          )}
+        </p>
+        {parafia.dopisek_przelewu && (
+          <p class="dopisek">Z dopiskiem „{parafia.dopisek_przelewu}”. Bóg zapłać!</p>
+        )}
+        {parafia.wplaty_online && (
+          <a href={parafia.wplaty_online} rel="noopener" class="dopisek">
+            Wpłać darowiznę online <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </Karta>
+    </div>
+  </div>
 </Uklad>
+
+<style>
+  .siatka {
+    display: grid;
+    gap: var(--odstep-4);
+    align-items: start;
+  }
+
+  .kolumna {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+  }
+
+  @media (min-width: 60rem) {
+    .siatka {
+      grid-template-columns: 1fr 1.35fr 1fr;
+    }
+  }
+
+  .porzadek {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+    margin: 0;
+  }
+
+  .porzadek div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--odstep-3);
+  }
+
+  .porzadek dt {
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .porzadek dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .ogloszenia {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+  }
+
+  .ogloszenia__naglowek {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-inline: var(--odstep-2);
+  }
+
+  .ogloszenia__naglowek h2 {
+    margin: 0;
+    font-size: 1.4375rem;
+    font-weight: 600;
+  }
+
+  .ogloszenia__naglowek a {
+    font-size: var(--tekst-drobny);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .ochrona {
+    margin: 0;
+  }
+
+  .ochrona__link {
+    align-self: flex-start;
+    font-weight: 600;
+  }
+
+  .konto {
+    margin: 0;
+  }
+
+  .konto__numer {
+    font-size: var(--tekst-drobny);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .dopisek {
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  a.dopisek {
+    color: var(--kolor-akcent);
+    font-weight: 600;
+  }
+</style>

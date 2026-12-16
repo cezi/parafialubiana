@@ -3,9 +3,11 @@
 // Komputer: marka + „Ochrona dzieci i młodzieży” + menu główne (prototyp, kierunek „Tradycja”).
 import { Image } from 'astro:assets';
 import patron from '../assets/patron.png';
-import { PARAFIA } from '../dane/parafia';
+import { daneParafii } from '../lib/tresci';
 import { MENU_GLOWNE, OCHRONA_DZIECI, aktywnaWMenu } from '../lib/nawigacja';
 import Ikona from './Ikona.astro';
+
+const PARAFIA = await daneParafii();
 
 const sciezka = Astro.url.pathname;
 const aktywna = aktywnaWMenu(MENU_GLOWNE, sciezka);
@@ -16,7 +18,7 @@ const aktywna = aktywnaWMenu(MENU_GLOWNE, sciezka);
     <a href="/" class="marka" aria-label={`${PARAFIA.nazwa}, ${PARAFIA.miejscowosc} — strona główna`}>
       <Image src={patron} alt="" width={56} height={56} densities={[1, 2]} class="marka__awatar" />
       <span class="marka__tekst">
-        <span class="marka__nazwa">{PARAFIA.nazwaKrotka}</span>
+        <span class="marka__nazwa">{PARAFIA.nazwa_krotka}</span>
         <span class="marka__miejsce">
           {PARAFIA.miejscowosc}, {PARAFIA.diecezja}
         </span>

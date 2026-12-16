@@ -1,0 +1,69 @@
+---
+// Strona tematu ogłoszeń (D-15, E2-11): punkty z danym tematem z kolejnych tygodni.
+import type { GetStaticPaths } from 'astro';
+import FiltrTematow from '../../../components/FiltrTematow.astro';
+import TydzienOgloszen from '../../../components/TydzienOgloszen.astro';
+import Uklad from '../../../layouts/Uklad.astro';
+import { punktyTematu, tematyZLiczba, type Temat } from '../../../lib/tematy';
+import { ogloszenia, tematy } from '../../../lib/tresci';
+
+export const getStaticPaths = (async () =>
+  (await tematy()).map((temat) => ({
+    params: { slug: temat.slug },
+    props: { temat },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  temat: Temat;
+}
+
+const { temat } = Astro.props;
+const tygodnie = await ogloszenia();
+const listaTematow = await tematy();
+const wpisy = punktyTematu(tygodnie, temat.id);
+---
+
+<Uklad tytul={`${temat.nazwa} — ogłoszenia`} opis={`Ogłoszenia parafialne w temacie „${temat.nazwa}”.`}>
+  <p class="kicker">
+    <a href="/ogloszenia/">Ogłoszenia parafialne</a> · temat
+  </p>
+  <h1>{temat.nazwa}</h1>
+  <FiltrTematow tematy={tematyZLiczba(tygodnie, listaTematow)} aktywny={temat.slug} />
+  <div class="tygodnie">
+    {wpisy.length ? (
+      wpisy.map((w) => (
+        <TydzienOgloszen
+          tydzien={w.tydzien}
+          punkty={w.punkty}
+          tematy={listaTematow}
+          aktywnyTemat={temat.id}
+        />
+      ))
+    ) : (
+      <p>Na razie brak ogłoszeń w tym temacie.</p>
+    )}
+  </div>
+</Uklad>
+
+<style>
+  .kicker {
+    margin: 0 0 var(--odstep-1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--kolor-akcent);
+  }
+
+  .kicker a {
+    text-decoration: none;
+  }
+
+  .tygodnie {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+    max-width: var(--szerokosc-tekstu);
+    margin-top: var(--odstep-5);
+  }
+</style>

@@ -467,6 +467,35 @@ export const konfiguracja: CmsConfig = {
           ],
         },
         {
+          name: 'nabozenstwa',
+          label: 'Nabożeństwa i sakramenty',
+          file: `${TRESC}/ustawienia/nabozenstwa.yml`,
+          fields: [
+            {
+              name: 'sekcje',
+              label: 'Sekcje',
+              label_singular: 'Sekcja',
+              widget: 'list',
+              summary: '{{fields.tytul}}',
+              fields: [
+                tekst('tytul', 'Tytuł sekcji', true, 'np. Nabożeństwa eucharystyczne'),
+                {
+                  name: 'pozycje',
+                  label: 'Pozycje',
+                  label_singular: 'Pozycja',
+                  widget: 'list',
+                  summary: '{{fields.nazwa}} — {{fields.kiedy}}',
+                  fields: [
+                    tekst('nazwa', 'Nazwa'),
+                    tekst('kiedy', 'Kiedy', true, 'np. W każdą środę po wieczornej Mszy'),
+                    tekst('opis', 'Opis', false),
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
           name: 'tematy',
           label: 'Tematy ogłoszeń',
           file: `${TRESC}/ustawienia/tematy.yml`,

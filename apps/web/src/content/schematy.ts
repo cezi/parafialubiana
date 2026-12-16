@@ -278,6 +278,19 @@ export const ustawieniaDuszpasterze = z.object({
   ),
 });
 
+export const ustawieniaNabozenstwa = z.object({
+  sekcje: z
+    .array(
+      z.object({
+        tytul: tekst('Tytuł sekcji'),
+        pozycje: z
+          .array(z.object({ nazwa: tekst('Nazwa'), kiedy: tekst('Kiedy'), opis: z.string().optional() }))
+          .min(1, 'Sekcja bez pozycji'),
+      }),
+    )
+    .min(1, 'Brak sekcji nabożeństw'),
+});
+
 export const ustawieniaCmentarz = z.object({
   wyszukiwarka_grobow: z.url('Adres wyszukiwarki grobów').optional(),
   informacje: z.string().optional(),

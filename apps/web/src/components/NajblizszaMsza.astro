@@ -1,0 +1,134 @@
+---
+// „Najbliższa Msza” na stronie głównej: z intencji (bieżący/następny tydzień). Gdy brak intencji — stały porządek.
+// Skrypt przy wejściu na stronę przeskakuje na kolejną Mszę, jeśli ta z chwili budowania już minęła.
+import { formatujDate, lokalnyDoUTC } from '../lib/czas';
+import type { MszaZIntencja } from '../lib/tresci';
+import Karta from './Karta.astro';
+
+interface Props {
+  msze: MszaZIntencja[]; // nadchodzące, posortowane
+}
+
+const { msze } = Astro.props;
+const pierwsza = msze[0];
+const opisDnia = (d: string) => {
+  const t = formatujDate(lokalnyDoUTC(d, '12:00')).replace(/ \d{4}$/, '');
+  return t.charAt(0).toLocaleUpperCase('pl-PL') + t.slice(1);
+};
+const dane = msze.slice(0, 20).map((m) => ({ ...m, dzien: opisDnia(m.data) }));
+---
+
+{pierwsza && (
+  <Karta element="article" class="najblizsza">
+    <p class="naglowek">
+      <span data-pole="dzien">{opisDnia(pierwsza.data)}</span> · najbliższa Msza
+    </p>
+    <p class="godzina">
+      <time data-pole="godzina" datetime={`${pierwsza.data}T${pierwsza.godzina}`}>
+        {pierwsza.godzina.replace(/^0/, '')}
+      </time>
+    </p>
+    <ul class="intencje" data-pole="intencje">
+      {pierwsza.intencje.map((i) => (
+        <li>{i}</li>
+      ))}
+    </ul>
+    <p class="uwaga" data-pole="uwaga" hidden={!(pierwsza.swieto || pierwsza.uwaga || pierwsza.miejsce)}>
+      {[pierwsza.swieto, pierwsza.miejsce, pierwsza.uwaga].filter(Boolean).join(' · ')}
+    </p>
+    <a href="/intencje-mszalne/" class="link">
+      Intencje na cały tydzień <span aria-hidden="true">→</span>
+    </a>
+    <script type="application/json" data-msze set:html={JSON.stringify(dane).replace(/</g, '\\u003c')} />
+  </Karta>
+)}
+
+<script>
+  const karta = document.querySelector<HTMLElement>('.najblizsza');
+  const zrodlo = karta?.querySelector('script[data-msze]');
+  if (karta && zrodlo) {
+    type Msza = {
+      data: string;
+      godzina: string;
+      dzien: string;
+      intencje: string[];
+      swieto?: string;
+      miejsce?: string;
+      uwaga?: string;
+    };
+    const msze = JSON.parse(zrodlo.textContent ?? '[]') as Msza[];
+    const teraz = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Warsaw',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .format(new Date())
+      .replace(' ', 'T');
+    const nastepna = msze.find((m) => `${m.data}T${m.godzina}` >= teraz);
+    const pole = (n: string) => karta.querySelector<HTMLElement>(`[data-pole="${n}"]`);
+    if (!nastepna) {
+      karta.hidden = true; // wszystkie opublikowane Msze minęły — pokaże się stały porządek obok
+    } else if (`${nastepna.data}T${nastepna.godzina}` !== pole('godzina')?.getAttribute('datetime')) {
+      pole('dzien')!.textContent = nastepna.dzien;
+      const g = pole('godzina')!;
+      g.textContent = nastepna.godzina.replace(/^0/, '');
+      g.setAttribute('datetime', `${nastepna.data}T${nastepna.godzina}`);
+      const lista = pole('intencje')!;
+      lista.replaceChildren(
+        ...nastepna.intencje.map((i) => {
+          const li = document.createElement('li');
+          li.textContent = i;
+          return li;
+        }),
+      );
+      const uwaga = pole('uwaga')!;
+      const tekst = [nastepna.swieto, nastepna.miejsce, nastepna.uwaga].filter(Boolean).join(' · ');
+      uwaga.textContent = tekst;
+      uwaga.hidden = !tekst;
+    }
+  }
+</script>
+
+<style>
+  .naglowek {
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    font-weight: 500;
+    color: var(--kolor-akcent);
+  }
+
+  .godzina {
+    margin: 0;
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-godzina);
+    line-height: 0.95;
+  }
+
+  .intencje {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-tresc);
+    line-height: var(--wiersz-tresc);
+  }
+
+  .uwaga {
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .link {
+    align-self: flex-start;
+    font-size: var(--tekst-drobny);
+    font-weight: 600;
+  }
+</style>

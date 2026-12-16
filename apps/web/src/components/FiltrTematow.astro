@@ -6,28 +6,29 @@ import Pigulka from './Pigulka.astro';
 interface Props {
   tematy: (Temat & { liczba: number })[];
   aktywny?: string; // slug; brak = „Wszystkie”
-  bazowyAdres: string; // np. '/ogloszenia/'
 }
 
-const { tematy, aktywny, bazowyAdres } = Astro.props;
+const { tematy, aktywny } = Astro.props;
 ---
 
-<nav class="filtr" aria-label="Tematy ogłoszeń">
-  <ul class="filtr__lista">
-    <li>
-      <Pigulka href={bazowyAdres} wariant="obrys" aktywna={!aktywny}>
-        Wszystkie
-      </Pigulka>
-    </li>
-    {tematy.map((t) => (
+{tematy.length > 0 && (
+  <nav class="filtr" aria-label="Tematy ogłoszeń">
+    <ul class="filtr__lista">
       <li>
-        <Pigulka href={`${bazowyAdres}temat/${t.slug}/`} wariant="obrys" aktywna={aktywny === t.slug}>
-          {t.nazwa} <span class="filtr__liczba">{t.liczba}</span>
+        <Pigulka href="/ogloszenia/" wariant="obrys" aktywna={!aktywny}>
+          Wszystkie
         </Pigulka>
       </li>
-    ))}
-  </ul>
-</nav>
+      {tematy.map((t) => (
+        <li>
+          <Pigulka href={`/ogloszenia/temat/${t.slug}/`} wariant="obrys" aktywna={aktywny === t.slug}>
+            {t.nazwa} <span class="filtr__liczba">{t.liczba}</span>
+          </Pigulka>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
 
 <style>
   .filtr__lista {

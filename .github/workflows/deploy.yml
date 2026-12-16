@@ -1,11 +1,13 @@
 name: Wdrożenie — strona (Cloudflare)
 
-# Wdraża stronę tylko po zielonym CI na main (albo ręcznie z main).
+# Wdraża stronę tylko po zielonym CI na main, co noc (aktualne daty) albo ręcznie z main.
 on:
   workflow_run:
     workflows: ['CI — strona (apps/web)']
     types: [completed]
     branches: [main]
+  schedule:
+    - cron: '5 23 * * *' # co noc ok. 00:05 (zima) / 01:05 (lato) czasu polskiego — „dziś”, najbliższa Msza, bieżący tydzień intencji
   workflow_dispatch:
 
 permissions:
@@ -18,7 +20,7 @@ concurrency:
 jobs:
   wdrozenie:
     name: Wdrożenie na Cloudflare Workers
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

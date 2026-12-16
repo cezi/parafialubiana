@@ -1,0 +1,77 @@
+// Dostęp do treści z panelu (kolekcje Astro) — jedno miejsce dla stron i komponentów.
+// „Dziś” liczy się przy budowaniu w strefie parafii; strona przebudowuje się co noc (deploy.yml).
+import { getCollection, getEntry } from 'astro:content';
+import { dodajDni, dzisiajLokalnie, godzinaLokalnie, poniedzialek } from './czas';
+import { nieznaneTematy, tematyZUstawien, type Temat, type Tydzien } from './tematy';
+
+function brak(plik: string): never {
+  throw new Error(`Brak pliku ustawień: src/content/ustawienia/${plik}.yml`);
+}
+
+const doHref = (numer: string) => `tel:+48${numer.replace(/\D/g, '').replace(/^48(?=\d{9}$)/, '')}`;
+
+/** Dane parafii z ustawień, z gotowymi linkami tel:. */
+export async function daneParafii() {
+  const p = (await getEntry('parafia', 'parafia'))?.data ?? brak('parafia');
+  return {
+    ...p,
+    telefonKomorkowy: { wyswietlany: p.telefon_komorkowy, href: doHref(p.telefon_komorkowy) },
+    telefonStacjonarny: { wyswietlany: p.telefon_stacjonarny, href: doHref(p.telefon_stacjonarny) },
+  };
+}
+export type DaneParafii = Awaited<ReturnType<typeof daneParafii>>;
+
+export const godzinyMszy = async () => (await getEntry('msze', 'msze'))?.data ?? brak('msze');
+export const nabozenstwa = async () =>
+  (await getEntry('nabozenstwa', 'nabozenstwa'))?.data ?? brak('nabozenstwa');
+
+// ---------- Ogłoszenia i tematy ----------
+export async function tematy(): Promise<Temat[]> {
+  return tematyZUstawien(((await getEntry('tematy', 'tematy'))?.data ?? brak('tematy')).tematy);
+}
+
+/** Opublikowane ogłoszenia, najnowsze najpierw. Ostrzega przy budowaniu o tematach usuniętych z listy. */
+export async function ogloszenia(): Promise<(Tydzien & { wyroznione: boolean })[]> {
+  const wpisy = (await getCollection('ogloszenia', (e) => e.data.opublikowane))
+    .map((e) => e.data)
+    .sort((a, b) => b.data.localeCompare(a.data));
+  const nieznane = nieznaneTematy(wpisy, await tematy());
+  if (nieznane.length) console.warn(`[ogłoszenia] Tematy spoza listy (pominięte): ${nieznane.join(', ')}`);
+  return wpisy;
+}
+
+// ---------- Intencje (D-16: bieżący i następny tydzień) ----------
+export interface MszaZIntencja {
+  data: string;
+  godzina: string;
+  swieto?: string | undefined;
+  miejsce?: string | undefined;
+  intencje: string[];
+  uwaga?: string | undefined;
+}
+
+const godzinaPelna = (g: string) => g.padStart(5, '0');
+
+/** Tygodnie intencji widoczne na stronie: bieżący i następny (D-16). */
+export async function tygodnieIntencji(dzis = dzisiajLokalnie()) {
+  const od = poniedzialek(dzis);
+  const widoczne = new Set([od, dodajDni(od, 7)]);
+  return (await getCollection('intencje'))
+    .map((e) => e.data)
+    .filter((t) => widoczne.has(t.tydzien_od))
+    .sort((a, b) => a.tydzien_od.localeCompare(b.tydzien_od));
+}
+
+/** Kolejne Msze z intencjami od danej chwili (do pokazania „najbliższej Mszy”). */
+export async function nadchodzaceMsze(chwila = new Date()): Promise<MszaZIntencja[]> {
+  const dzis = dzisiajLokalnie(chwila);
+  const teraz = godzinaLokalnie(chwila);
+  return (await tygodnieIntencji(dzis))
+    .flatMap((t) =>
+      t.dni.flatMap((d) =>
+        d.msze.map((m) => ({ data: d.data, swieto: d.swieto, ...m, godzina: godzinaPelna(m.godzina) })),
+      ),
+    )
+    .filter((m) => m.data > dzis || (m.data === dzis && m.godzina >= teraz))
+    .sort((a, b) => (a.data + a.godzina).localeCompare(b.data + b.godzina));
+}

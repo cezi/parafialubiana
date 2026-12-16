@@ -22,6 +22,7 @@ const SCHEMATY: Record<string, ZObiekt> = {
   msze: s.ustawieniaMsze,
   tematy: s.ustawieniaTematy as unknown as ZObiekt,
   duszpasterze: s.ustawieniaDuszpasterze,
+  nabozenstwa: s.ustawieniaNabozenstwa,
   cmentarz: s.ustawieniaCmentarz,
 };
 

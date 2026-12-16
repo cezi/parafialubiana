@@ -29,5 +29,6 @@ export const collections = {
   msze: defineCollection({ loader: plikUstawien('msze'), schema: s.ustawieniaMsze }),
   tematy: defineCollection({ loader: plikUstawien('tematy'), schema: s.ustawieniaTematy }),
   duszpasterze: defineCollection({ loader: plikUstawien('duszpasterze'), schema: s.ustawieniaDuszpasterze }),
+  nabozenstwa: defineCollection({ loader: plikUstawien('nabozenstwa'), schema: s.ustawieniaNabozenstwa }),
   cmentarz: defineCollection({ loader: plikUstawien('cmentarz'), schema: s.ustawieniaCmentarz }),
 };

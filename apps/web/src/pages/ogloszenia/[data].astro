@@ -1,0 +1,85 @@
+---
+// Ogłoszenia jednego tygodnia (adres do udostępniania i druku): /ogloszenia/2026-11-22/
+import type { GetStaticPaths } from 'astro';
+import PrzyciskiAkcji from '../../components/PrzyciskiAkcji.astro';
+import TydzienOgloszen from '../../components/TydzienOgloszen.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { dataKrotka, type Tydzien } from '../../lib/tematy';
+import { ogloszenia, tematy } from '../../lib/tresci';
+
+export const getStaticPaths = (async () => {
+  const tygodnie = await ogloszenia();
+  return tygodnie.map((tydzien, i) => ({
+    params: { data: tydzien.data },
+    props: { tydzien, nowsze: tygodnie[i - 1], starsze: tygodnie[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  tydzien: Tydzien;
+  nowsze?: Tydzien;
+  starsze?: Tydzien;
+}
+
+const { tydzien, nowsze, starsze } = Astro.props;
+const listaTematow = await tematy();
+---
+
+<Uklad
+  tytul={`Ogłoszenia ${dataKrotka(tydzien.data)}`}
+  opis={`Ogłoszenia parafialne z ${dataKrotka(tydzien.data)} — ${tydzien.tytul}.`}
+>
+  <p class="kicker">
+    <a href="/ogloszenia/">Ogłoszenia parafialne</a>
+  </p>
+  <h1>{tydzien.tytul}</h1>
+  <div class="tresc-ogloszen">
+    <TydzienOgloszen tydzien={tydzien} tematy={listaTematow} bezTytulu>
+      <PrzyciskiAkcji udostepnij={{ tytul: `Ogłoszenia parafialne — ${dataKrotka(tydzien.data)}` }} drukuj />
+    </TydzienOgloszen>
+    <nav class="sasiednie" aria-label="Sąsiednie ogłoszenia">
+      {starsze && (
+        <a href={`/ogloszenia/${starsze.data}/`} rel="prev">
+          <span aria-hidden="true">←</span> {dataKrotka(starsze.data)}
+        </a>
+      )}
+      {nowsze && (
+        <a href={`/ogloszenia/${nowsze.data}/`} rel="next" class="sasiednie__nowsze">
+          {dataKrotka(nowsze.data)} <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </nav>
+  </div>
+</Uklad>
+
+<style>
+  .kicker {
+    margin: 0 0 var(--odstep-1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .kicker a {
+    text-decoration: none;
+  }
+
+  .tresc-ogloszen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+    max-width: var(--szerokosc-tekstu);
+    margin-top: var(--odstep-4);
+  }
+
+  .sasiednie {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  .sasiednie__nowsze {
+    margin-left: auto;
+  }
+</style>

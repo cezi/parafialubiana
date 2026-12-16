@@ -1,0 +1,108 @@
+---
+// Msze i nabożeństwa: stały porządek Mszy + sekcje nabożeństw i sakramentów (ustawienia panelu).
+import Karta from '../../components/Karta.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { godzinyMszy, nabozenstwa } from '../../lib/tresci';
+
+const msze = await godzinyMszy();
+const { sekcje } = await nabozenstwa();
+const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(' · ');
+---
+
+<Uklad
+  tytul="Msze i nabożeństwa"
+  opis="Porządek Mszy świętych, nabożeństwa i sakramenty w parafii w Łubianie."
+>
+  <h1>Msze i nabożeństwa</h1>
+
+  <div class="siatka">
+    <Karta tytul="Stały porządek Mszy">
+      <dl class="porzadek">
+        <div>
+          <dt>Niedziele i święta</dt>
+          <dd>{godz(msze.niedziele)}</dd>
+        </div>
+        <div>
+          <dt>Dni powszednie</dt>
+          <dd>{godz(msze.dni_powszednie)}</dd>
+        </div>
+      </dl>
+      {msze.uwagi && <p class="uwagi">{msze.uwagi}</p>}
+    </Karta>
+
+    {sekcje.map((s) => (
+      <Karta tytul={s.tytul}>
+        <ul class="pozycje">
+          {s.pozycje.map((p) => (
+            <li>
+              <p class="pozycja__nazwa">{p.nazwa}</p>
+              <p class="pozycja__kiedy">{p.kiedy}</p>
+              {p.opis && <p class="pozycja__opis">{p.opis}</p>}
+            </li>
+          ))}
+        </ul>
+      </Karta>
+    ))}
+  </div>
+</Uklad>
+
+<style>
+  .siatka {
+    display: grid;
+    gap: var(--odstep-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    margin-top: var(--odstep-4);
+  }
+
+  .porzadek {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+    margin: 0;
+  }
+
+  .porzadek dt {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .porzadek dd {
+    margin: 0;
+    font-family: var(--font-szeryf);
+    font-size: 1.75rem;
+  }
+
+  .uwagi {
+    margin: 0;
+    font-size: var(--tekst-drobny);
+  }
+
+  .pozycje {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pozycje p {
+    margin: 0;
+  }
+
+  .pozycja__nazwa {
+    font-weight: 600;
+  }
+
+  .pozycja__kiedy {
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-tresc);
+    line-height: var(--wiersz-tresc);
+  }
+
+  .pozycja__opis {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>
