@@ -18,6 +18,7 @@ const godzina = (name: string, label: string, required = true): Field => ({
   label,
   widget: 'datetime',
   type: 'time',
+  format: 'HH:mm', // bez sekund (domyślnie panel zapisuje 16:30:00)
   required,
   hint: 'np. 18:00',
 });

@@ -26,9 +26,11 @@ export const data = z.preprocess(
     .refine((d) => !RE_DATA.test(d) || poprawnaData(d), 'Taka data nie istnieje'),
 );
 
-export const godzina = z
-  .string({ error: 'Brak godziny' })
-  .regex(RE_GODZINA, 'Godzina w formacie GG:MM, np. 18:00');
+/** Godzina GG:MM. Pole czasu w panelu może zapisać sekundy (16:30:00) — obcinamy je. */
+export const godzina = z.preprocess(
+  (v) => (typeof v === 'string' ? v.replace(/^(\d{1,2}:\d{2}):\d{2}$/, '$1') : v),
+  z.string({ error: 'Brak godziny' }).regex(RE_GODZINA, 'Godzina w formacie GG:MM, np. 18:00'),
+);
 
 /** Plik z biblioteki mediów panelu (public/uploads/…), np. /uploads/kronika/roraty.webp */
 export const plik = z
