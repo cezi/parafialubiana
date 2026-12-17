@@ -4,3 +4,6 @@ node_modules/
 playwright-report/
 test-results/
 package-lock.json
+
+# Treści z panelu (Sveltia zapisuje własnym formatem) — poprawność sprawdzają schematy, nie formatowanie
+src/content/
