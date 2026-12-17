@@ -1,0 +1,259 @@
+---
+// Kalendarz miesiąca (prototyp: Terminarz). Tabela — czytniki ekranu podają dzień tygodnia; dni z wydarzeniami
+// linkują do listy na tej samej stronie (kotwica #d-RRRR-MM-DD), gdy dzień jest na niej pokazany.
+import { siatkaMiesiaca, nazwaMiesiaca, trwaW, type Termin } from '../lib/terminarz';
+
+interface Props {
+  miesiac: string; // RRRR-MM
+  terminy: Termin[];
+  dzis: string;
+  kotwice: Set<string>; // dni, które mają kotwicę na liście
+  poprzedni?: string | undefined; // adresy sąsiednich miesięcy
+  nastepny?: string | undefined;
+}
+
+const { miesiac, terminy, dzis, kotwice, poprzedni, nastepny } = Astro.props;
+const DNI = [
+  ['PN', 'poniedziałek'],
+  ['WT', 'wtorek'],
+  ['ŚR', 'środa'],
+  ['CZ', 'czwartek'],
+  ['PT', 'piątek'],
+  ['SO', 'sobota'],
+  ['ND', 'niedziela'],
+];
+const nazwa = nazwaMiesiaca(miesiac);
+const ileWydarzen = (data: string) => terminy.filter((t) => trwaW(t, data) && !t.odwolane).length;
+const odmiana = (n: number) =>
+  n === 1
+    ? 'wydarzenie'
+    : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
+      ? 'wydarzenia'
+      : 'wydarzeń';
+---
+
+<section class="kalendarz" aria-labelledby={`kal-${miesiac}`}>
+  <div class="kalendarz__naglowek">
+    <h2 id={`kal-${miesiac}`} class="kalendarz__miesiac">
+      {nazwa}
+    </h2>
+    <nav class="kalendarz__nawigacja" aria-label="Sąsiednie miesiące">
+      {poprzedni ? (
+        <a href={poprzedni} class="kalendarz__strzalka" aria-label="Poprzedni miesiąc" rel="prev">
+          ‹
+        </a>
+      ) : (
+        <span class="kalendarz__strzalka kalendarz__strzalka--nieaktywna" aria-hidden="true">
+          ‹
+        </span>
+      )}
+      {nastepny ? (
+        <a href={nastepny} class="kalendarz__strzalka" aria-label="Następny miesiąc" rel="next">
+          ›
+        </a>
+      ) : (
+        <span class="kalendarz__strzalka kalendarz__strzalka--nieaktywna" aria-hidden="true">
+          ›
+        </span>
+      )}
+    </nav>
+  </div>
+
+  <table class="kalendarz__siatka">
+    <caption class="sr-only">{nazwa}— dni z wydarzeniami są oznaczone</caption>
+    <thead>
+      <tr>
+        {DNI.map(([skrot, pelna]) => (
+          <th scope="col" abbr={pelna}>
+            {skrot}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {siatkaMiesiaca(miesiac).map((tydzien) => (
+        <tr>
+          {tydzien.map((data) => {
+            if (!data) return <td />;
+            const n = ileWydarzen(data);
+            const dzien = Number(data.slice(8, 10));
+            const klasy = [
+              'dzien',
+              { 'dzien--dzis': data === dzis, 'dzien--minal': data < dzis, 'dzien--wydarzenie': n > 0 },
+            ];
+            return (
+              <td aria-current={data === dzis ? 'date' : undefined}>
+                {n > 0 && kotwice.has(data) ? (
+                  <a href={`#d-${data}`} class:list={klasy} aria-label={`${dzien} — ${n} ${odmiana(n)}`}>
+                    {dzien}
+                    <span class="dzien__kropka" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span class:list={klasy}>
+                    {dzien}
+                    <span class="dzien__kropka" aria-hidden="true" />
+                    {n > 0 && (
+                      <span class="sr-only">
+                        — {n} {odmiana(n)}
+                      </span>
+                    )}
+                  </span>
+                )}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <p class="kalendarz__legenda" aria-hidden="true">
+    <span>
+      <span class="legenda__kropka"></span>wydarzenie
+    </span>
+    <span>
+      <span class="legenda__dzis"></span>dziś
+    </span>
+  </p>
+</section>
+
+<style>
+  .kalendarz {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+    padding: var(--odstep-5);
+    border-radius: var(--promien-karta);
+    background: var(--kolor-powierzchnia);
+    box-shadow: var(--cien-karta);
+  }
+
+  .kalendarz__naglowek {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--odstep-3);
+  }
+
+  .kalendarz__miesiac {
+    margin: 0;
+    font-size: 1.375rem;
+    white-space: nowrap;
+  }
+
+  .kalendarz__nawigacja {
+    display: flex;
+    gap: var(--odstep-2);
+  }
+
+  .kalendarz__strzalka {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--cel-dotyku);
+    height: var(--cel-dotyku);
+    border-radius: 50%;
+    background: var(--kolor-powierzchnia-2);
+    color: var(--kolor-tekst);
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+
+  .kalendarz__strzalka--nieaktywna {
+    opacity: 0.35;
+  }
+
+  .kalendarz__siatka {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    table-layout: fixed;
+    text-align: center;
+  }
+
+  th {
+    padding: var(--odstep-1) 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  td {
+    padding: 0;
+  }
+
+  .dzien {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    aspect-ratio: 1;
+    min-height: 2.25rem;
+    border-radius: var(--promien-maly);
+    color: var(--kolor-tekst);
+    font-family: var(--font-szeryf);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .dzien--minal {
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .dzien--wydarzenie {
+    background: var(--kolor-powierzchnia-2);
+  }
+
+  a.dzien:hover {
+    outline: 2px solid var(--kolor-akcent);
+  }
+
+  .dzien--dzis {
+    background: var(--kolor-tekst);
+    color: var(--kolor-powierzchnia);
+  }
+
+  .dzien__kropka {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  .dzien--wydarzenie .dzien__kropka {
+    background: var(--kolor-akcent);
+  }
+
+  .dzien--dzis.dzien--wydarzenie .dzien__kropka {
+    background: var(--kolor-powierzchnia);
+  }
+
+  .kalendarz__legenda {
+    display: flex;
+    gap: var(--odstep-4);
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .kalendarz__legenda > span {
+    display: flex;
+    align-items: center;
+    gap: var(--odstep-2);
+  }
+
+  .legenda__kropka {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--kolor-akcent);
+  }
+
+  .legenda__dzis {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--kolor-tekst);
+  }
+</style>

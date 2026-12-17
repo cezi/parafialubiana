@@ -1,4 +1,4 @@
-// Przykładowy plik kalendarza dla wzornika (/wzornik/). Prawdziwe pliki dla wydarzeń — E2-4.
+// Przykładowy plik kalendarza dla wzornika (/wzornik/). Pliki wydarzeń: src/pages/terminarz/[id].ics.ts.
 import type { APIRoute } from 'astro';
 import { utworzICS } from '../../lib/ics';
 

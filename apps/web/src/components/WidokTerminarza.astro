@@ -1,0 +1,126 @@
+---
+// Terminarz: kalendarz miesiąca + lista terminów (prototyp: dwie kolumny na komputerze, jedna na telefonie).
+import { opisGodziny, type Termin } from '../lib/terminarz';
+import KalendarzMiesiaca from './KalendarzMiesiaca.astro';
+import KartaWydarzenia from './KartaWydarzenia.astro';
+
+interface Props {
+  miesiac: string; // RRRR-MM w kalendarzu
+  terminyMiesiaca: Termin[]; // do kropek w kalendarzu
+  lista: Termin[];
+  tytulListy: string;
+  dzis: string;
+  poprzedni?: string | undefined;
+  nastepny?: string | undefined;
+  pustaLista: string;
+}
+
+const { miesiac, terminyMiesiaca, lista, tytulListy, dzis, poprzedni, nastepny, pustaLista } = Astro.props;
+// Kotwica dla pierwszego terminu każdego dnia (wielodniowe — dla dnia rozpoczęcia).
+const kotwice = new Set(lista.map((t) => t.data));
+const zKotwica = new Set<Termin>();
+for (const data of kotwice) {
+  const t = lista.find((x) => x.data === data);
+  if (t) zKotwica.add(t);
+}
+---
+
+<div class="terminarz">
+  <KalendarzMiesiaca
+    miesiac={miesiac}
+    terminy={terminyMiesiaca}
+    dzis={dzis}
+    kotwice={kotwice}
+    poprzedni={poprzedni}
+    nastepny={nastepny}
+  />
+
+  <section class="lista" aria-labelledby="lista-terminow">
+    <h2 id="lista-terminow" class="lista__tytul">
+      {tytulListy}
+    </h2>
+    {lista.length ? (
+      <ul class="lista__terminy">
+        {lista.map((t) => (
+          <li
+            id={zKotwica.has(t) ? `d-${t.data}` : undefined}
+            class:list={['termin', { 'termin--minal': (t.koniecData ?? t.data) < dzis }]}
+          >
+            <KartaWydarzenia
+              tytul={t.tytul}
+              data={t.data}
+              czas={opisGodziny(t)}
+              miejsce={t.miejsce}
+              href={`/terminarz/${t.id}/`}
+              odwolane={t.odwolane}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="lista__pusta">{pustaLista}</p>
+    )}
+    <slot />
+  </section>
+</div>
+
+<style>
+  .terminarz {
+    display: grid;
+    gap: var(--odstep-4);
+    align-items: start;
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 60rem) {
+    .terminarz {
+      grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    }
+  }
+
+  .lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+  }
+
+  .lista__tytul {
+    margin: 0;
+    padding-inline: var(--odstep-2);
+    font-size: 1.4375rem;
+  }
+
+  .lista__terminy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .termin {
+    padding: var(--odstep-4) var(--odstep-5);
+    border-radius: var(--promien-karta);
+    background: var(--kolor-powierzchnia);
+    box-shadow: var(--cien-karta);
+    scroll-margin-top: var(--odstep-10);
+  }
+
+  .termin:target {
+    outline: 2px solid var(--kolor-akcent);
+  }
+
+  /* Minione — bez przezroczystości (kontrast tekstu), tylko obrys zamiast tła */
+  .termin--minal {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--kolor-linia);
+  }
+
+  .lista__pusta {
+    margin: 0;
+    padding: var(--odstep-5);
+    border-radius: var(--promien-karta);
+    background: var(--kolor-powierzchnia);
+  }
+</style>

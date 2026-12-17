@@ -1,0 +1,57 @@
+---
+// Terminarz (E2-4): kalendarz bieżącego miesiąca + najbliższe wydarzenia (60 dni). Przebudowa co noc aktualizuje „dziś”.
+import WidokTerminarza from '../../components/WidokTerminarza.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { dodajDni, dzisiajLokalnie } from '../../lib/czas';
+import { dodajMiesiace, terminy, terminyWPrzedziale } from '../../lib/terminarz';
+import { wydarzenia } from '../../lib/tresci';
+
+const dzis = dzisiajLokalnie();
+const miesiac = dzis.slice(0, 7);
+const wpisy = await wydarzenia();
+const terminyMiesiaca = terminyWPrzedziale(wpisy, `${miesiac}-01`, `${miesiac}-31`);
+const lista = terminyWPrzedziale(wpisy, dzis, dodajDni(dzis, 60));
+const sa_pozniejsze = wpisy.flatMap(terminy).some((t) => t.data > dodajDni(dzis, 60));
+---
+
+<Uklad
+  tytul="Terminarz"
+  opis="Wydarzenia w parafii w Łubianie: kalendarz, terminy, dodawanie do kalendarza w telefonie."
+>
+  <h1>Terminarz</h1>
+  <WidokTerminarza
+    miesiac={miesiac}
+    terminyMiesiaca={terminyMiesiaca}
+    lista={lista}
+    tytulListy="Najbliższe wydarzenia"
+    dzis={dzis}
+    nastepny={`/terminarz/miesiac/${dodajMiesiace(miesiac, 1)}/`}
+    pustaLista="W najbliższym czasie nie ma zaplanowanych wydarzeń."
+  >
+    {sa_pozniejsze && (
+      <p class="dalej">
+        <a href={`/terminarz/miesiac/${dodajMiesiace(miesiac, 1)}/`}>
+          Kolejne miesiące <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    )}
+    <p class="subskrypcja">
+      <a href="/terminarz/kalendarz.ics" download>
+        Pobierz cały terminarz do kalendarza (.ics)
+      </a>
+    </p>
+  </WidokTerminarza>
+</Uklad>
+
+<style>
+  .dalej,
+  .subskrypcja {
+    margin: 0;
+    padding-inline: var(--odstep-2);
+    font-size: var(--tekst-drobny);
+  }
+
+  .dalej a {
+    font-weight: 600;
+  }
+</style>

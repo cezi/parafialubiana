@@ -1,18 +1,23 @@
 ---
 // Strona główna (prototyp „Tradycja”): najbliższa Msza, stały porządek, ogłoszenia, kontakt, ochrona dzieci, ofiary.
 import Karta from '../components/Karta.astro';
+import KartaWydarzenia from '../components/KartaWydarzenia.astro';
 import KontaktParafii from '../components/KontaktParafii.astro';
 import NajblizszaMsza from '../components/NajblizszaMsza.astro';
 import TydzienOgloszen from '../components/TydzienOgloszen.astro';
 import Uklad from '../layouts/Uklad.astro';
+import { dodajDni, dzisiajLokalnie } from '../lib/czas';
 import { OCHRONA_DZIECI } from '../lib/nawigacja';
-import { daneParafii, godzinyMszy, nadchodzaceMsze, ogloszenia, tematy } from '../lib/tresci';
+import { opisGodziny, terminyWPrzedziale } from '../lib/terminarz';
+import { daneParafii, godzinyMszy, nadchodzaceMsze, ogloszenia, tematy, wydarzenia } from '../lib/tresci';
 
 const parafia = await daneParafii();
 const msze = await godzinyMszy();
 const nadchodzace = await nadchodzaceMsze();
 const [najnowsze] = await ogloszenia();
 const listaTematow = await tematy();
+const dzis = dzisiajLokalnie();
+const wydarzeniaWkrotce = terminyWPrzedziale(await wydarzenia(), dzis, dodajDni(dzis, 60)).slice(0, 4);
 const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', ');
 ---
 
@@ -44,6 +49,25 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
           </div>
         </dl>
       </Karta>
+
+      {wydarzeniaWkrotce.length > 0 && (
+        <Karta tytul="Nadchodzące" link={{ etykieta: 'Terminarz', href: '/terminarz/' }}>
+          <ul class="wydarzenia">
+            {wydarzeniaWkrotce.map((t) => (
+              <li>
+                <KartaWydarzenia
+                  tytul={t.tytul}
+                  data={t.data}
+                  czas={opisGodziny(t)}
+                  miejsce={t.miejsce}
+                  href={`/terminarz/${t.id}/`}
+                  odwolane={t.odwolane}
+                />
+              </li>
+            ))}
+          </ul>
+        </Karta>
+      )}
     </div>
 
     <div class="kolumna">
@@ -143,6 +167,15 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
     margin: 0;
     font-weight: 600;
     text-align: right;
+  }
+
+  .wydarzenia {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .ogloszenia {

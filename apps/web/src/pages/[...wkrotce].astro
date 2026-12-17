@@ -7,7 +7,7 @@ import { DZIAL_PARAFIA, PARAFIA_HUB, etykietaDla, wszystkieAdresy } from '../lib
 
 export const getStaticPaths = (() => {
   // Adresy z gotowymi stronami w src/pages/ — nie generujemy dla nich zastępczych (lista wewnątrz: Astro izoluje tę funkcję).
-  const gotowe = new Set(['/', '/ogloszenia/', '/intencje-mszalne/', '/nabozenstwa/']);
+  const gotowe = new Set(['/', '/ogloszenia/', '/intencje-mszalne/', '/nabozenstwa/', '/terminarz/']);
   return wszystkieAdresy()
     .filter((a) => !gotowe.has(a))
     .map((a) => ({ params: { wkrotce: a.replace(/^\/|\/$/g, '') } }));

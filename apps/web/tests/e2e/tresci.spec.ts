@@ -60,8 +60,62 @@ test('Msze i nabożeństwa: porządek i sekcje z ustawień', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Sakramenty' })).toBeVisible();
 });
 
+test('terminarz: kalendarz miesiąca z dniem dzisiejszym, lista lub informacja, kolejny miesiąc', async ({
+  page,
+}) => {
+  await page.goto('/terminarz/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Terminarz' })).toBeVisible();
+  const kalendarz = page.getByRole('table');
+  await expect(kalendarz.locator('caption')).toHaveText(/\d{4}/);
+  await expect(kalendarz.locator('td[aria-current="date"]')).toHaveCount(1);
+  const terminy = page.locator('li.termin');
+  if ((await terminy.count()) === 0) {
+    await expect(page.getByText('W najbliższym czasie nie ma zaplanowanych wydarzeń.')).toBeVisible();
+  }
+  await expect(page.getByRole('link', { name: /Pobierz cały terminarz/ })).toHaveAttribute(
+    'href',
+    '/terminarz/kalendarz.ics',
+  );
+  await page.getByRole('link', { name: 'Następny miesiąc' }).click();
+  await expect(page).toHaveURL(/\/terminarz\/miesiac\/\d{4}-\d{2}\/$/);
+  await expect(page.getByRole('link', { name: 'Poprzedni miesiąc' })).toBeVisible();
+});
+
+test('terminarz: szczegóły wydarzenia i plik kalendarza', async ({ page, request }) => {
+  await page.goto('/terminarz/');
+  const pierwsze = page.locator('li.termin a.wydarzenie__link').first();
+  test.skip((await pierwsze.count()) === 0, 'brak nadchodzących wydarzeń');
+  const tytul = (await pierwsze.innerText()).trim();
+  await pierwsze.click();
+  await expect(page).toHaveURL(/\/terminarz\/[a-z0-9-]+\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(tytul);
+  await expect(page.getByText('Kiedy')).toBeVisible();
+
+  const kalendarz = page.getByRole('link', { name: 'Dodaj do kalendarza' });
+  if (await kalendarz.count()) {
+    const odp = await request.get((await kalendarz.getAttribute('href'))!);
+    expect(odp.headers()['content-type']).toContain('text/calendar');
+    expect(await odp.text()).toContain('BEGIN:VEVENT');
+  }
+  const wynik = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    wynik.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+  ).toEqual([]);
+});
+
+test('terminarz: cały kalendarz .ics', async ({ request }) => {
+  const odp = await request.get('/terminarz/kalendarz.ics');
+  expect(odp.ok()).toBe(true);
+  const tresc = await odp.text();
+  expect(tresc.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+  expect(tresc).toContain('X-WR-CALNAME:');
+});
+
 for (const adres of [
   '/',
+  '/terminarz/',
   '/ogloszenia/',
   '/intencje-mszalne/',
   '/nabozenstwa/',

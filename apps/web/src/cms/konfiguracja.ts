@@ -225,6 +225,14 @@ export const konfiguracja: CmsConfig = {
         },
         data('cyklicznosc_do', 'Powtarzaj do', false),
         {
+          name: 'odwolane_terminy',
+          label: 'Odwołane pojedyncze terminy',
+          hint: 'Tylko dla wydarzeń powtarzanych — np. jedna niedziela, w którą spotkania nie będzie.',
+          widget: 'list',
+          required: false,
+          field: data('data', 'Data'),
+        },
+        {
           name: 'przypomnienie',
           label: 'Przypomnienie (powiadomienie)',
           widget: 'select',
