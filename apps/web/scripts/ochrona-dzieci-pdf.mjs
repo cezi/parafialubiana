@@ -31,7 +31,7 @@ const przegladarka = await chromium.launch();
 const strona = await przegladarka.newPage();
 await strona.setContent(html, { waitUntil: 'load' });
 await strona.evaluate(() => document.fonts.ready);
-const cel = KATALOG + 'standardy-wersja-skrocona.pdf';
+const cel = process.argv[2] ?? KATALOG + 'standardy-wersja-skrocona.pdf'; // opcjonalnie inna ścieżka (np. gdy PDF jest otwarty)
 await strona.pdf({ path: cel, format: 'A4', printBackground: true, preferCSSPageSize: true });
 const strony = await strona.evaluate(() => Math.ceil(document.documentElement.scrollHeight / 1050));
 await przegladarka.close();
