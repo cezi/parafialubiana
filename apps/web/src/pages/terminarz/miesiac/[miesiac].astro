@@ -1,0 +1,65 @@
+---
+// Terminarz jednego miesiąca: /terminarz/miesiac/2027-01/ — od bieżącego do ostatniego z wydarzeniami.
+import type { GetStaticPaths } from 'astro';
+import WidokTerminarza from '../../../components/WidokTerminarza.astro';
+import Uklad from '../../../layouts/Uklad.astro';
+import { dzisiajLokalnie } from '../../../lib/czas';
+import { miesiaceTerminarza, nazwaMiesiaca, terminy, terminyWPrzedziale } from '../../../lib/terminarz';
+import { wydarzenia } from '../../../lib/tresci';
+
+export const getStaticPaths = (async () => {
+  const miesiace = miesiaceTerminarza(dzisiajLokalnie(), (await wydarzenia()).flatMap(terminy));
+  return miesiace.map((miesiac, i) => ({
+    params: { miesiac },
+    props: {
+      poprzedni: i === 0 ? undefined : `/terminarz/miesiac/${miesiace[i - 1]}/`,
+      nastepny: miesiace[i + 1] ? `/terminarz/miesiac/${miesiace[i + 1]}/` : undefined,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  poprzedni?: string | undefined;
+  nastepny?: string | undefined;
+}
+
+const { miesiac } = Astro.params;
+const { poprzedni, nastepny } = Astro.props;
+const dzis = dzisiajLokalnie();
+const terminyMiesiaca = terminyWPrzedziale(await wydarzenia(), `${miesiac}-01`, `${miesiac}-31`);
+const nazwa = nazwaMiesiaca(miesiac);
+---
+
+<Uklad
+  tytul={`Terminarz — ${nazwa}`}
+  opis={`Wydarzenia w parafii w Łubianie: ${nazwa.toLocaleLowerCase('pl-PL')}.`}
+>
+  <p class="kicker">
+    <a href="/terminarz/">Terminarz</a>
+  </p>
+  <h1>{nazwa}</h1>
+  <WidokTerminarza
+    miesiac={miesiac}
+    terminyMiesiaca={terminyMiesiaca}
+    lista={terminyMiesiaca}
+    tytulListy={`Wydarzenia — ${nazwa.toLocaleLowerCase('pl-PL')}`}
+    dzis={dzis}
+    poprzedni={poprzedni}
+    nastepny={nastepny}
+    pustaLista="W tym miesiącu nie ma jeszcze zaplanowanych wydarzeń."
+  />
+</Uklad>
+
+<style>
+  .kicker {
+    margin: 0 0 var(--odstep-1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .kicker a {
+    text-decoration: none;
+  }
+</style>

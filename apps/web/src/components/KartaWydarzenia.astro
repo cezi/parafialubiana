@@ -6,14 +6,15 @@ interface Props {
   tytul: string;
   data: string; // RRRR-MM-DD
   godzina?: string;
-  miejsce?: string;
+  czas?: string | undefined; // opis czasu zamiast godziny, np. „18:00–19:30”, „cały dzień”
+  miejsce?: string | undefined;
   href?: string;
   odwolane?: boolean;
 }
 
-const { tytul, data, godzina, miejsce, href, odwolane = false } = Astro.props;
+const { tytul, data, godzina, czas, miejsce, href, odwolane = false } = Astro.props;
 const k = kafelekDaty(lokalnyDoUTC(data, godzina ?? '12:00'));
-const meta = [godzina, miejsce].filter(Boolean).join(' · ');
+const meta = [czas ?? godzina, miejsce].filter(Boolean).join(' · ');
 const Tytul = href ? 'a' : 'span';
 ---
 

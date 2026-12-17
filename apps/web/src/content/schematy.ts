@@ -118,6 +118,7 @@ export const wydarzenia = (obraz: z.ZodType = plik) =>
       // co-miesiac = ten sam dzień tygodnia w miesiącu, np. II niedziela
       cyklicznosc: z.enum(['brak', 'co-tydzien', 'co-miesiac']).default('brak'),
       cyklicznosc_do: data.optional(),
+      odwolane_terminy: z.array(data).optional(), // pojedyncze odwołane powtórzenia (np. jedna niedziela)
       przypomnienie: z.enum(['brak', 'dzien-wczesniej', 'w-dniu']).default('brak'), // push (D-08)
     })
     .superRefine((w, ctx) => {
@@ -138,6 +139,23 @@ export const wydarzenia = (obraz: z.ZodType = plik) =>
           code: 'custom',
           path: ['cyklicznosc_do'],
           message: 'Koniec powtarzania przed pierwszym terminem',
+        });
+      if (w.koniec_godzina && !w.godzina)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['godzina'],
+          message: 'Podano godzinę zakończenia — podaj też godzinę rozpoczęcia',
+        });
+      if (
+        w.godzina &&
+        w.koniec_godzina &&
+        !w.koniec_data &&
+        w.koniec_godzina.padStart(5, '0') < w.godzina.padStart(5, '0')
+      )
+        ctx.addIssue({
+          code: 'custom',
+          path: ['koniec_godzina'],
+          message: 'Godzina zakończenia przed godziną rozpoczęcia',
         });
     });
 

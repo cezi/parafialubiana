@@ -95,6 +95,25 @@ describe('wydarzenia', () => {
       przypomnienie: 'brak',
     });
   });
+
+  it('godziny: koniec wymaga początku i nie może być wcześniej tego samego dnia; odwołane terminy jako daty', () => {
+    expect(bledy(W, { tytul: 'X', data: '2026-12-13', koniec_godzina: '19:00' })).toEqual([
+      'Podano godzinę zakończenia — podaj też godzinę rozpoczęcia',
+    ]);
+    expect(bledy(W, { tytul: 'X', data: '2026-12-13', godzina: '18:00', koniec_godzina: '9:30' })).toEqual([
+      'Godzina zakończenia przed godziną rozpoczęcia',
+    ]);
+    expect(
+      W.parse({
+        tytul: 'Czuwanie',
+        data: '2026-12-13',
+        godzina: '20:00',
+        koniec_data: '2026-12-14',
+        koniec_godzina: '06:00',
+        odwolane_terminy: [new Date('2026-12-20')],
+      }),
+    ).toMatchObject({ odwolane_terminy: ['2026-12-20'] });
+  });
 });
 
 describe('nekrologi', () => {

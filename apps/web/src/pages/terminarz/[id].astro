@@ -1,0 +1,211 @@
+---
+// Szczegóły wydarzenia: /terminarz/<id>/ (id = nazwa pliku z panelu). Strony minionych wydarzeń zostają (linki nie giną).
+import type { GetStaticPaths } from 'astro';
+import Karta from '../../components/Karta.astro';
+import PrzyciskiAkcji from '../../components/PrzyciskiAkcji.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { dzisiajLokalnie, formatujDate, lokalnyDoUTC } from '../../lib/czas';
+import { markdownBlok } from '../../lib/markdown';
+import { dzienSlownie, opisCyklicznosci, opisGodziny, terminy } from '../../lib/terminarz';
+import { wydarzenia } from '../../lib/tresci';
+
+export const getStaticPaths = (async () =>
+  (await wydarzenia()).map((wpis) => ({
+    params: { id: wpis.id },
+    props: { wpis },
+  }))) satisfies GetStaticPaths;
+
+type Wpis = Awaited<ReturnType<typeof wydarzenia>>[number];
+interface Props {
+  wpis: Wpis;
+}
+
+const { wpis } = Astro.props;
+const w = wpis.dane;
+const grafika = w.grafika as string | undefined; // schemat obrazu jest generyczny (plik z /uploads/)
+const dzis = dzisiajLokalnie();
+const wszystkie = terminy(wpis);
+const nadchodzace = wszystkie.filter((t) => (t.koniecData ?? t.data) >= dzis);
+// Dla cyklicznych pokazujemy najbliższy termin; po ostatnim — ostatni.
+const glowny = nadchodzace[0] ?? wszystkie.at(-1)!;
+const pelnaData = (d: string) => formatujDate(lokalnyDoUTC(d, '12:00'));
+const kiedy = glowny.koniecData
+  ? `${pelnaData(glowny.data)} – ${pelnaData(glowny.koniecData)}`
+  : pelnaData(glowny.data);
+const powtarzanie = opisCyklicznosci(w);
+const odwolaneCale = w.status === 'odwolane';
+const minelo = nadchodzace.length === 0;
+const opisStrony = `${w.tytul} — ${kiedy}${w.miejsce ? `, ${w.miejsce}` : ''}. Parafia w Łubianie.`;
+---
+
+<Uklad tytul={w.tytul} opis={opisStrony}>
+  <p class="kicker">
+    <a href="/terminarz/">Terminarz</a>
+  </p>
+  <h1 class:list={{ odwolane: odwolaneCale }}>{w.tytul}</h1>
+  {odwolaneCale && (
+    <p class="komunikat komunikat--odwolane" role="note">
+      Wydarzenie odwołane.
+    </p>
+  )}
+  {!odwolaneCale && glowny.odwolane && (
+    <p class="komunikat komunikat--odwolane" role="note">
+      Termin {dzienSlownie(glowny.data)} jest odwołany.
+    </p>
+  )}
+  {minelo && !odwolaneCale && (
+    <p class="komunikat" role="note">
+      To wydarzenie już się odbyło.
+    </p>
+  )}
+
+  <div class="uklad">
+    <div class="glowna">
+      {(grafika || wpis.opis?.trim()) && (
+        <Karta element="article">
+          {grafika && <img src={grafika} alt={`Plakat: ${w.tytul}`} class="grafika" loading="lazy" />}
+          {wpis.opis?.trim() && <div class="opis" set:html={markdownBlok(wpis.opis)} />}
+        </Karta>
+      )}
+
+      {powtarzanie && nadchodzace.length > 1 && (
+        <Karta tytul="Kolejne terminy">
+          <ul class="terminy">
+            {nadchodzace.slice(0, 8).map((t) => (
+              <li class:list={{ odwolany: t.odwolane }}>
+                <time datetime={t.data}>{dzienSlownie(t.data)}</time>
+                {t.odwolane && <strong class="znacznik"> — odwołane</strong>}
+              </li>
+            ))}
+          </ul>
+        </Karta>
+      )}
+    </div>
+
+    <aside class="boczne">
+      <Karta>
+        <dl class="szczegoly">
+          <dt>Kiedy</dt>
+          <dd>{kiedy}</dd>
+          <dt>Godzina</dt>
+          <dd>{opisGodziny(glowny).replace(/, do .*$/, '')}</dd>
+          {w.miejsce && (
+            <>
+              <dt>Miejsce</dt>
+              <dd>{w.miejsce}</dd>
+            </>
+          )}
+          {powtarzanie && (
+            <>
+              <dt>Powtarza się</dt>
+              <dd>
+                {powtarzanie}
+                {w.cyklicznosc_do && `, do ${pelnaData(w.cyklicznosc_do).replace(/^[^,]+, /, '')}`}
+              </dd>
+            </>
+          )}
+        </dl>
+      </Karta>
+      {!minelo && !odwolaneCale && (
+        <PrzyciskiAkcji udostepnij={{ tytul: w.tytul }} kalendarz={`/terminarz/${wpis.id}.ics`} />
+      )}
+    </aside>
+  </div>
+</Uklad>
+
+<style>
+  .kicker {
+    margin: 0 0 var(--odstep-1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .kicker a {
+    text-decoration: none;
+  }
+
+  h1.odwolane {
+    text-decoration: line-through;
+  }
+
+  .komunikat {
+    margin: var(--odstep-3) 0 0;
+    font-weight: 600;
+  }
+
+  .komunikat--odwolane {
+    color: var(--kolor-akcent);
+  }
+
+  .uklad {
+    display: grid;
+    gap: var(--odstep-4);
+    align-items: start;
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 60rem) {
+    .uklad {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+
+  .glowna,
+  .boczne {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-4);
+  }
+
+  .grafika {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--promien-maly);
+  }
+
+  .opis {
+    max-width: var(--szerokosc-tekstu);
+    font-family: var(--font-szeryf);
+    font-size: 1.125rem;
+    line-height: var(--wiersz-tresc);
+  }
+
+  .opis :global(p) {
+    margin: 0 0 var(--odstep-3);
+  }
+
+  .opis :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .szczegoly {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--odstep-2) var(--odstep-3);
+    margin: 0;
+  }
+
+  .szczegoly dt {
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .szczegoly dd {
+    margin: 0;
+  }
+
+  .terminy {
+    margin: 0;
+    padding-left: var(--odstep-5);
+  }
+
+  .odwolany time {
+    text-decoration: line-through;
+  }
+
+  .znacznik {
+    color: var(--kolor-akcent);
+  }
+</style>

@@ -75,3 +75,9 @@ export async function nadchodzaceMsze(chwila = new Date()): Promise<MszaZIntencj
     .filter((m) => m.data > dzis || (m.data === dzis && m.godzina >= teraz))
     .sort((a, b) => (a.data + a.godzina).localeCompare(b.data + b.godzina));
 }
+
+// ---------- Terminarz (E2-4) ----------
+/** Wszystkie wydarzenia z panelu (z treścią i grafiką); adres szczegółów: /terminarz/<id>/. */
+export async function wydarzenia() {
+  return (await getCollection('wydarzenia')).map((e) => ({ id: e.id, dane: e.data, opis: e.body }));
+}
