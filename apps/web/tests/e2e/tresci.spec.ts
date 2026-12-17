@@ -113,9 +113,66 @@ test('terminarz: cały kalendarz .ics', async ({ request }) => {
   expect(tresc).toContain('X-WR-CALNAME:');
 });
 
+test('dział Parafia: wszystkie podstrony z opisami', async ({ page }) => {
+  await page.goto('/parafia/');
+  const linki = page.getByRole('main').getByRole('link');
+  expect(await linki.count()).toBeGreaterThanOrEqual(8);
+  await linki.filter({ hasText: 'Historia parafii' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Historia parafii' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Proboszczowie' })).toBeVisible();
+});
+
+test('kancelaria: godziny, kontakt, konto, klauzula RODO po rozwinięciu', async ({ page }) => {
+  await page.goto('/kancelaria-parafialna/');
+  await expect(page.getByRole('heading', { name: 'Godziny kancelarii' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Telefon komórkowy/ })).toHaveAttribute(
+    'href',
+    /^tel:\+48\d{9}$/,
+  );
+  await expect(page.getByRole('link', { name: 'Wyznacz trasę' })).toBeVisible();
+  await page.getByText('Klauzula informacyjna (RODO)').click();
+  await expect(page.getByText(/Kościelnego Inspektora Ochrony Danych/)).toBeVisible();
+});
+
+test('cmentarz: wyszukiwarka i regulamin, bez godzin otwarcia i opłat (parafia 25.11)', async ({ page }) => {
+  await page.goto('/cmentarz/');
+  await expect(page.getByRole('link', { name: /Wyszukiwarka grobów/ })).toHaveAttribute(
+    'href',
+    /^https:\/\//,
+  );
+  await expect(page.getByRole('heading', { name: 'Regulamin cmentarza parafialnego' })).toBeVisible();
+  const tresc = await page.getByRole('main').innerText();
+  expect(tresc).not.toMatch(/\d+\s*zł/);
+  expect(tresc).not.toMatch(/do zmroku|22:00|2200/);
+});
+
+test('ochrona dzieci: telefony pomocowe, osoba zaufana, dokument PDF', async ({ page, request }) => {
+  await page.goto('/ochrona-dzieci-i-mlodziezy/');
+  await expect(page.getByRole('link', { name: /116 111/ })).toHaveAttribute('href', 'tel:116111');
+  await expect(page.getByText(/Osoba zaufana/)).toBeVisible();
+  const pdf = page.getByRole('link', { name: /Wytyczne/ }).last();
+  const odp = await request.get((await pdf.getAttribute('href'))!);
+  expect(odp.ok()).toBe(true);
+  expect((await odp.body()).subarray(0, 5).toString()).toBe('%PDF-');
+});
+
+test('duszpasterstwo: wyróżniona grupa i lista grup', async ({ page }) => {
+  await page.goto('/duszpasterstwo/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Duszpasterstwo i grupy' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Grupy parafialne' })).toBeVisible();
+});
+
 for (const adres of [
   '/',
   '/terminarz/',
+  '/parafia/',
+  '/kancelaria-parafialna/',
+  '/duszpasterstwo/',
+  '/duszpasterze/',
+  '/historia-parafii/',
+  '/cmentarz/',
+  '/ochrona-dzieci-i-mlodziezy/',
+  '/polityka-prywatnosci/',
   '/ogloszenia/',
   '/intencje-mszalne/',
   '/nabozenstwa/',

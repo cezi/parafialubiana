@@ -1,0 +1,115 @@
+---
+// Duszpasterstwo i grupy (E2-5): grupy z panelu (lista wg odpowiedzi parafii z 25.11). Pierwsza grupa wyróżniona.
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { markdownBlok } from '../../lib/markdown';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { grupy } from '../../lib/tresci';
+
+const [wyrozniona, ...pozostale] = await grupy();
+---
+
+<Uklad
+  tytul="Duszpasterstwo i grupy"
+  opis="Grupy i wspólnoty parafii w Łubianie: kiedy się spotykają i jak dołączyć."
+>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>Duszpasterstwo i grupy</h1>
+
+  {wyrozniona && (
+    <Karta wariant="akcent" tytul={wyrozniona.nazwa} class="wyrozniona">
+      {wyrozniona.opis && <div class="opis" set:html={markdownBlok(wyrozniona.opis)} />}
+      {wyrozniona.spotkania && <p class="spotkania">{wyrozniona.spotkania}</p>}
+    </Karta>
+  )}
+
+  {pozostale.length > 0 && (
+    <section aria-labelledby="grupy-naglowek" class="grupy">
+      <h2 id="grupy-naglowek">Grupy parafialne</h2>
+      <ul>
+        {pozostale.map((g) => (
+          <li>
+            <Karta tytul={g.nazwa} poziom={3} element="article">
+              {g.opis && <div class="opis" set:html={markdownBlok(g.opis)} />}
+              {g.spotkania && (
+                <p>
+                  <span class="etykieta">Spotkania:</span> {g.spotkania}
+                </p>
+              )}
+              {g.opiekun && (
+                <p>
+                  <span class="etykieta">Opiekun:</span> {g.opiekun}
+                </p>
+              )}
+              {g.kontakt && (
+                <p>
+                  <span class="etykieta">Kontakt:</span> {g.kontakt}
+                </p>
+              )}
+              {!g.opis && !g.spotkania && (
+                <p class="dopisek">
+                  Informacje o spotkaniach — w <a href="/kancelaria-parafialna/">kancelarii parafialnej</a>.
+                </p>
+              )}
+            </Karta>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Uklad>
+
+<style>
+  :global(.wyrozniona) {
+    margin-top: var(--odstep-4);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .opis :global(p) {
+    margin: 0;
+  }
+
+  .spotkania {
+    font-weight: 600;
+  }
+
+  .grupy {
+    margin-top: var(--odstep-6);
+  }
+
+  .grupy h2 {
+    margin: 0 0 var(--odstep-3);
+    padding-inline: var(--odstep-2);
+  }
+
+  .grupy ul {
+    display: grid;
+    gap: var(--odstep-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .grupy ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .grupy li > :global(*) {
+    height: 100%;
+  }
+
+  .etykieta {
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .dopisek {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+// Kancelaria i kontakt (E2-5): godziny, telefony, adres z trasą, konto, klauzula RODO (treść z panelu).
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import Przycisk from '../../components/Przycisk.astro';
+import TrescStrony from '../../components/TrescStrony.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { daneParafii, strona } from '../../lib/tresci';
+
+const p = await daneParafii();
+const s = await strona('kancelaria-parafialna');
+const adres = `${p.ulica}, ${p.kod_miasto}`;
+const trasa = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adres)}`;
+const osm = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adres)}`;
+---
+
+<Uklad tytul={s.tytul} {...(s.opis ? { opis: s.opis } : {})}>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>{s.tytul}</h1>
+
+  <div class="siatka">
+    <Karta tytul="Godziny kancelarii">
+      <p>{p.kancelaria}</p>
+      <p class="dopisek">Proboszcz: {p.proboszcz}</p>
+    </Karta>
+
+    <Karta tytul="Kontakt">
+      <ul class="kontakty">
+        <li>
+          <a href={p.telefonStacjonarny.href}>
+            <span class="kontakty__etykieta">Telefon stacjonarny</span>
+            <span class="kontakty__wartosc">{p.telefonStacjonarny.wyswietlany}</span>
+          </a>
+        </li>
+        <li>
+          <a href={p.telefonKomorkowy.href}>
+            <span class="kontakty__etykieta">Telefon komórkowy</span>
+            <span class="kontakty__wartosc">{p.telefonKomorkowy.wyswietlany}</span>
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${p.email}`}>
+            <span class="kontakty__etykieta">E-mail</span>
+            <span class="kontakty__wartosc">{p.email}</span>
+          </a>
+        </li>
+      </ul>
+    </Karta>
+
+    <Karta tytul="Adres">
+      <address>
+        {p.nazwa}
+        <br />
+        {p.ulica}
+        <br />
+        {p.kod_miasto}
+      </address>
+      <div class="akcje">
+        <Przycisk href={trasa} wariant="drugorzedny" zewnetrzny>
+          Wyznacz trasę
+        </Przycisk>
+        <Przycisk href={osm} wariant="obrys" zewnetrzny>
+          Pokaż na mapie
+        </Przycisk>
+      </div>
+    </Karta>
+
+    <Karta tytul="Konto parafii">
+      <p>{p.bank}</p>
+      <p class="konto">PLN {p.konto_pln}</p>
+      {p.konto_eur && <p class="konto">EUR {p.konto_eur}</p>}
+      {p.dopisek_przelewu && <p class="dopisek">Z dopiskiem „{p.dopisek_przelewu}”.</p>}
+      {p.wplaty_online && (
+        <a href={p.wplaty_online} rel="noopener" class="online">
+          Wpłać darowiznę online <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </Karta>
+  </div>
+
+  <details class="rodo">
+    <summary>Klauzula informacyjna (RODO)</summary>
+    <TrescStrony tresc={s.tresc.replace(/^##[^\n]*\n/, '')} />
+  </details>
+</Uklad>
+
+<style>
+  .siatka {
+    display: grid;
+    gap: var(--odstep-4);
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 48rem) {
+    .siatka {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .dopisek {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .kontakty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kontakty a {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--odstep-1) var(--odstep-3);
+    min-height: var(--cel-dotyku);
+    align-items: center;
+    padding: var(--odstep-2) var(--odstep-3);
+    border-radius: var(--promien-maly);
+    background: var(--kolor-powierzchnia-2);
+    color: var(--kolor-tekst);
+    text-decoration: none;
+  }
+
+  .kontakty__etykieta {
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .kontakty__wartosc {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .akcje {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-2);
+  }
+
+  .konto {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .online {
+    align-self: flex-start;
+    font-weight: 600;
+  }
+
+  .rodo {
+    margin-top: var(--odstep-5);
+    padding: var(--odstep-4) var(--odstep-5);
+    border-radius: var(--promien-karta);
+    background: var(--kolor-powierzchnia);
+  }
+
+  .rodo summary {
+    min-height: var(--cel-dotyku);
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .rodo[open] summary {
+    margin-bottom: var(--odstep-3);
+  }
+</style>

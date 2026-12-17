@@ -1,0 +1,104 @@
+---
+// Treść strony stałej z panelu (Markdown → HTML, bez surowego HTML) + dokumenty do pobrania.
+import { markdownBlok } from '../lib/markdown';
+
+interface Props {
+  tresc: string;
+  dokumenty?: { nazwa: string; plik: string }[];
+  class?: string;
+}
+
+const { tresc, dokumenty = [], class: klasa } = Astro.props;
+---
+
+<div class:list={['tresc-strony', klasa]}>
+  {tresc.trim() && <Fragment set:html={markdownBlok(tresc)} />}
+  {dokumenty.length > 0 && (
+    <section class="dokumenty" aria-labelledby="dokumenty-naglowek">
+      <h2 id="dokumenty-naglowek">Dokumenty do pobrania</h2>
+      <ul>
+        {dokumenty.map((d) => (
+          <li>
+            <a href={d.plik} download>
+              {d.nazwa}
+              <span class="dokumenty__typ">PDF</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</div>
+
+<style>
+  .tresc-strony {
+    max-width: var(--szerokosc-tekstu);
+    font-family: var(--font-szeryf);
+    font-size: 1.125rem;
+    line-height: var(--wiersz-tresc);
+  }
+
+  .tresc-strony :global(h2) {
+    margin: var(--odstep-6) 0 var(--odstep-3);
+    font-size: var(--tekst-h2);
+  }
+
+  .tresc-strony :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .tresc-strony :global(h3) {
+    margin: var(--odstep-5) 0 var(--odstep-2);
+    font-size: var(--tekst-h3);
+  }
+
+  .tresc-strony :global(p) {
+    margin: 0 0 var(--odstep-3);
+  }
+
+  .tresc-strony :global(ul),
+  .tresc-strony :global(ol) {
+    margin: 0 0 var(--odstep-3);
+    padding-left: var(--odstep-5);
+  }
+
+  .tresc-strony :global(li) {
+    margin-bottom: var(--odstep-1);
+  }
+
+  /* Punkty w punktach regulaminu: a, b, c… (regulamin odwołuje się do „ust. d i e”) */
+  .tresc-strony :global(ol ol) {
+    list-style: lower-alpha;
+    margin-top: var(--odstep-1);
+  }
+
+  .dokumenty {
+    margin-top: var(--odstep-6);
+    font-family: var(--font-bezszeryf);
+    font-size: var(--tekst-tresc);
+  }
+
+  .dokumenty ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .dokumenty a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--odstep-3);
+    min-height: var(--cel-dotyku);
+    padding: var(--odstep-3) var(--odstep-4);
+    border-radius: var(--promien-maly);
+    background: var(--kolor-powierzchnia);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .dokumenty__typ {
+    flex: none;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

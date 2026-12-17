@@ -1,0 +1,90 @@
+---
+// Duszpasterze (E2-5): obecny proboszcz i proboszczowie w historii parafii (ustawienia z panelu).
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { daneParafii, duszpasterze } from '../../lib/tresci';
+
+const p = await daneParafii();
+const { proboszczowie } = await duszpasterze();
+const lata = (od: string, do_?: string) => (do_ ? `${od}–${do_}` : `od ${od}`);
+---
+
+<Uklad tytul="Duszpasterze" opis={`Duszpasterze parafii w Łubianie. Proboszcz: ${p.proboszcz}.`}>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>Duszpasterze</h1>
+
+  <div class="siatka">
+    <Karta tytul="Proboszcz">
+      <p class="proboszcz">{p.proboszcz}</p>
+      <p class="dopisek">
+        Kontakt przez <a href="/kancelaria-parafialna/">kancelarię parafialną</a>.
+      </p>
+    </Karta>
+
+    <Karta tytul="Proboszczowie parafii">
+      <ol class="lista">
+        {proboszczowie.map((x) => (
+          <li>
+            <span>{x.imie_nazwisko}</span>
+            <span class="lata">{lata(x.od, x.do)}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="dopisek">
+        Więcej w <a href="/historia-parafii/">historii parafii</a>.
+      </p>
+    </Karta>
+  </div>
+</Uklad>
+
+<style>
+  .siatka {
+    display: grid;
+    gap: var(--odstep-4);
+    align-items: start;
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 48rem) {
+    .siatka {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .proboszcz {
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-h3);
+  }
+
+  .dopisek {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--odstep-1) var(--odstep-3);
+  }
+
+  .lata {
+    color: var(--kolor-tekst-drugorzedny);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

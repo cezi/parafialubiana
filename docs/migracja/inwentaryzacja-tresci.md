@@ -46,7 +46,7 @@ Zasada: zachowujemy stare adresy tam, gdzie się da — mniej przekierowań, lin
 | `/ogloszenia-parafialne/` | `/ogloszenia/` |
 | `/intencje-mszalne/`, `/nabozenstwa/`, `/kancelaria-parafialna/`, `/duszpasterstwo/`, `/grupy/`, `/historia-parafii/`, `/ochrona-dzieci-i-mlodziezy/` | bez zmian |
 | `/z-zycia-kosciola/` | `/kancelaria-parafialna/` |
-| `/regulamin-cmentarza-parafialnego/` | `/cmentarz/regulamin/` |
+| `/regulamin-cmentarza-parafialnego/` | `/cmentarz/` (regulamin na tej stronie) |
 | 60 wpisów galerii (`/wielki-tydzien-2008/` … `/i-komunia-sw-2024/`, lista w [galeria-wp.md](galeria-wp.md)) | `/kronika/` |
 | `/category/galeria/`, `/feed/`, `/wp-*` | `/` (lub 410) |
 
