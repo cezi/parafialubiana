@@ -6,7 +6,8 @@ import { chromium } from '@playwright/test';
 import { marked } from 'marked';
 
 const KATALOG = fileURLToPath(new URL('../../../docs/ochrona-dzieci/', import.meta.url));
-const md = readFileSync(KATALOG + 'standardy-wersja-skrocona.md', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+// Komentarz z odwołaniami do Wytycznych jest na końcu pliku — do PDF idzie tylko tekst przed nim.
+const md = readFileSync(KATALOG + 'standardy-wersja-skrocona.md', 'utf8').split('<!--')[0];
 // Czcionki osadzone jako data URL — strona z setContent() nie może czytać plików file://.
 const font = (pakiet, plik) =>
   `url(data:font/woff2;base64,${readFileSync(new URL(`../node_modules/@fontsource-variable/${pakiet}/files/${plik}`, import.meta.url)).toString('base64')})`;
