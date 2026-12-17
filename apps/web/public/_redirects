@@ -2,7 +2,8 @@
 # Zadziałają po przełączeniu domeny (E5-6). Strony docelowe powstają w Etapie 2.
 /ogloszenia-parafialne/ /ogloszenia/ 301
 /z-zycia-kosciola/ /kancelaria-parafialna/ 301
-/regulamin-cmentarza-parafialnego/ /cmentarz/regulamin/ 301
+/regulamin-cmentarza-parafialnego/ /cmentarz/ 301
+/grupy/ /duszpasterstwo/ 301
 /category/galeria/ /kronika/ 301
 /feed/ / 301
 /comments/feed/ / 301

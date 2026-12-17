@@ -1,0 +1,27 @@
+---
+// Mały nagłówek nad tytułem strony z linkiem do działu (prototyp: „PARAFIA”, „TERMINARZ”).
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+---
+
+<p class="kicker">
+  <a href={href}>
+    <slot />
+  </a>
+</p>
+
+<style>
+  .kicker {
+    margin: 0 0 var(--odstep-1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .kicker a {
+    text-decoration: none;
+  }
+</style>

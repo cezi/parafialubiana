@@ -1,0 +1,80 @@
+---
+// Ochrona dzieci i młodzieży (E2-5): treść i dokumenty z panelu + telefony pomocowe (zawsze widoczne).
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import TrescStrony from '../../components/TrescStrony.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { strona } from '../../lib/tresci';
+
+const s = await strona('ochrona-dzieci-i-mlodziezy');
+---
+
+<Uklad tytul={s.tytul} {...(s.opis ? { opis: s.opis } : {})}>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>{s.tytul}</h1>
+
+  <div class="uklad">
+    <TrescStrony tresc={s.tresc} dokumenty={s.dokumenty} />
+    <aside>
+      <Karta wariant="akcent" tytul="Potrzebujesz pomocy?">
+        <ul class="telefony">
+          <li>
+            <a href="tel:116111">
+              <span>Telefon Zaufania dla Dzieci i Młodzieży — bezpłatnie, całą dobę</span>
+              <strong>116 111</strong>
+            </a>
+          </li>
+          <li>
+            <a href="tel:112">
+              <span>Numer alarmowy</span>
+              <strong>112</strong>
+            </a>
+          </li>
+        </ul>
+      </Karta>
+    </aside>
+  </div>
+</Uklad>
+
+<style>
+  .uklad {
+    display: grid;
+    gap: var(--odstep-5);
+    align-items: start;
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 60rem) {
+    .uklad {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+    }
+  }
+
+  .telefony {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .telefony a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--odstep-3);
+    min-height: var(--cel-dotyku);
+    padding: var(--odstep-3);
+    border-radius: var(--promien-maly);
+    background: color-mix(in srgb, var(--kolor-na-akcencie) 14%, transparent);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .telefony strong {
+    flex: none;
+    font-size: var(--tekst-h3);
+  }
+</style>

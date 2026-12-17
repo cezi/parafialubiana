@@ -1,0 +1,72 @@
+---
+// Historia parafii (E2-5): treść z panelu (kalendarium, dzieje, opis kościoła) + proboszczowie z ustawień.
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import TrescStrony from '../../components/TrescStrony.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { duszpasterze, strona } from '../../lib/tresci';
+
+const s = await strona('historia-parafii');
+const { proboszczowie } = await duszpasterze();
+---
+
+<Uklad tytul={s.tytul} {...(s.opis ? { opis: s.opis } : {})}>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>{s.tytul}</h1>
+
+  <div class="uklad">
+    <TrescStrony tresc={s.tresc} dokumenty={s.dokumenty} />
+    <aside>
+      <Karta tytul="Proboszczowie">
+        <ol class="lista">
+          {proboszczowie.map((x) => (
+            <li>
+              <span>{x.imie_nazwisko}</span>
+              <span class="lata">{x.do ? `${x.od}–${x.do}` : `od ${x.od}`}</span>
+            </li>
+          ))}
+        </ol>
+      </Karta>
+    </aside>
+  </div>
+</Uklad>
+
+<style>
+  .uklad {
+    display: grid;
+    gap: var(--odstep-5);
+    align-items: start;
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 60rem) {
+    .uklad {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+
+    aside {
+      position: sticky;
+      top: var(--odstep-4);
+    }
+  }
+
+  .lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lata {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

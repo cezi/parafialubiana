@@ -1,0 +1,19 @@
+---
+// Polityka prywatności (E2-5; doprecyzowanie przy E5-5). Treść z panelu.
+import TrescStrony from '../../components/TrescStrony.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { strona } from '../../lib/tresci';
+
+const s = await strona('polityka-prywatnosci');
+---
+
+<Uklad tytul={s.tytul} {...(s.opis ? { opis: s.opis } : {})}>
+  <h1>{s.tytul}</h1>
+  <TrescStrony tresc={s.tresc} dokumenty={s.dokumenty} class="odstep" />
+</Uklad>
+
+<style>
+  :global(.odstep) {
+    margin-top: var(--odstep-4);
+  }
+</style>

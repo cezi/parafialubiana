@@ -1,0 +1,90 @@
+---
+// Nasz Cmentarz (E2-5): wyszukiwarka grobów, informacje i regulamin (bez godzin i opłat — parafia 25.11.2026).
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import TrescStrony from '../../components/TrescStrony.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { markdownBlok } from '../../lib/markdown';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { cmentarz, strona } from '../../lib/tresci';
+
+const s = await strona('cmentarz');
+const c = await cmentarz();
+---
+
+<Uklad tytul={s.tytul} {...(s.opis ? { opis: s.opis } : {})}>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>{s.tytul}</h1>
+
+  <div class="karty">
+    {c.wyszukiwarka_grobow && (
+      <a href={c.wyszukiwarka_grobow} rel="noopener" class="wyszukiwarka">
+        <span class="wyszukiwarka__tytul">Wyszukiwarka grobów</span>
+        <span>Znajdź grób bliskiej osoby na cmentarzu w Łubianie</span>
+        <span class="wyszukiwarka__adres">
+          {c.wyszukiwarka_grobow.replace(/^https?:\/\/(www\.)?/, '')} <span aria-hidden="true">→</span>
+        </span>
+      </a>
+    )}
+    <Karta tytul="Sprawy cmentarne">
+      {c.informacje ? (
+        <div set:html={markdownBlok(c.informacje)} />
+      ) : (
+        <p>
+          Sprawy związane z cmentarzem (pochówek, miejsce, opłaty) załatwia się w{' '}
+          <a href="/kancelaria-parafialna/">kancelarii parafialnej</a>.
+        </p>
+      )}
+    </Karta>
+  </div>
+
+  <div id="regulamin" class="regulamin">
+    <TrescStrony tresc={s.tresc} dokumenty={s.dokumenty} />
+  </div>
+</Uklad>
+
+<style>
+  .karty {
+    display: grid;
+    gap: var(--odstep-4);
+    margin-top: var(--odstep-4);
+  }
+
+  @media (min-width: 48rem) {
+    .karty {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .karty p {
+    margin: 0;
+  }
+
+  .wyszukiwarka {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-1);
+    padding: var(--odstep-5);
+    border-radius: var(--promien-karta);
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+    text-decoration: none;
+  }
+
+  .wyszukiwarka__tytul {
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-h3);
+    font-weight: 600;
+  }
+
+  .wyszukiwarka__adres {
+    margin-top: var(--odstep-2);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .regulamin {
+    margin-top: var(--odstep-6);
+    scroll-margin-top: var(--odstep-6);
+  }
+</style>

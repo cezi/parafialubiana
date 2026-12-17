@@ -7,6 +7,7 @@ export interface Pozycja {
   etykieta: string;
   href: string;
   ikona?: IkonaNazwa;
+  opis?: string; // podpis na stronie „Parafia”
 }
 
 export const START: Pozycja = { etykieta: 'Start', href: '/', ikona: 'start' };
@@ -41,15 +42,23 @@ export const MENU_GLOWNE: Pozycja[] = [
 
 /** Podstrony działu „Parafia” (strona /parafia/). Biuletyn — dopiero po wgraniu pierwszego numeru (E2-5). */
 export const DZIAL_PARAFIA: Pozycja[] = [
-  KANCELARIA,
-  NABOZENSTWA,
-  { etykieta: 'Duszpasterstwo i grupy', href: '/duszpasterstwo/' },
-  { etykieta: 'Duszpasterze', href: '/duszpasterze/' },
-  { etykieta: 'Historia parafii', href: '/historia-parafii/' },
-  { etykieta: 'Kronika parafii', href: '/kronika/' },
-  { etykieta: 'Nekrologi', href: '/nekrologi/' },
-  { etykieta: 'Nasz Cmentarz', href: '/cmentarz/' },
-  OCHRONA_DZIECI,
+  { ...KANCELARIA, opis: 'Godziny, telefony, adres, konto parafii' },
+  { ...NABOZENSTWA, opis: 'Porządek Mszy, nabożeństwa, sakramenty' },
+  {
+    etykieta: 'Duszpasterstwo i grupy',
+    href: '/duszpasterstwo/',
+    opis: '„Otwarte drzwi”, Żywy Różaniec, ministranci…',
+  },
+  { etykieta: 'Duszpasterze', href: '/duszpasterze/', opis: 'Proboszcz i proboszczowie parafii' },
+  {
+    etykieta: 'Historia parafii',
+    href: '/historia-parafii/',
+    opis: 'Od domowej kaplicy do konsekracji kościoła',
+  },
+  { etykieta: 'Kronika parafii', href: '/kronika/', opis: 'Z życia parafii' },
+  { etykieta: 'Nekrologi', href: '/nekrologi/', opis: 'Zmarli parafianie, terminy pogrzebów' },
+  { etykieta: 'Nasz Cmentarz', href: '/cmentarz/', opis: 'Wyszukiwarka grobów, regulamin' },
+  { ...OCHRONA_DZIECI, opis: 'Osoba zaufana, telefony zaufania, dokumenty' },
 ];
 
 /** Linki w stopce. */

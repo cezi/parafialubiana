@@ -3,11 +3,25 @@
 // Strona dodana w src/pages/ (np. ogloszenia/index.astro) ma pierwszeństwo przed tą trasą.
 import type { GetStaticPaths } from 'astro';
 import Uklad from '../layouts/Uklad.astro';
-import { DZIAL_PARAFIA, PARAFIA_HUB, etykietaDla, wszystkieAdresy } from '../lib/nawigacja';
+import { etykietaDla, wszystkieAdresy } from '../lib/nawigacja';
 
 export const getStaticPaths = (() => {
   // Adresy z gotowymi stronami w src/pages/ — nie generujemy dla nich zastępczych (lista wewnątrz: Astro izoluje tę funkcję).
-  const gotowe = new Set(['/', '/ogloszenia/', '/intencje-mszalne/', '/nabozenstwa/', '/terminarz/']);
+  const gotowe = new Set([
+    '/',
+    '/ogloszenia/',
+    '/intencje-mszalne/',
+    '/nabozenstwa/',
+    '/terminarz/',
+    '/parafia/',
+    '/kancelaria-parafialna/',
+    '/duszpasterstwo/',
+    '/duszpasterze/',
+    '/historia-parafii/',
+    '/cmentarz/',
+    '/ochrona-dzieci-i-mlodziezy/',
+    '/polityka-prywatnosci/',
+  ]);
   return wszystkieAdresy()
     .filter((a) => !gotowe.has(a))
     .map((a) => ({ params: { wkrotce: a.replace(/^\/|\/$/g, '') } }));
@@ -19,15 +33,5 @@ const tytul = etykietaDla(sciezka) ?? 'Strona w przygotowaniu';
 
 <Uklad tytul={tytul}>
   <h1>{tytul}</h1>
-  {sciezka === PARAFIA_HUB.href ? (
-    <ul>
-      {DZIAL_PARAFIA.map((p) => (
-        <li>
-          <a href={p.href}>{p.etykieta}</a>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p>Ta część nowej strony jest w przygotowaniu.</p>
-  )}
+  <p>Ta część nowej strony jest w przygotowaniu.</p>
 </Uklad>

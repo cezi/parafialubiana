@@ -1,0 +1,84 @@
+---
+// Dział „Parafia” (prototyp: hub) — podstrony z krótkimi opisami.
+import Uklad from '../../layouts/Uklad.astro';
+import { DZIAL_PARAFIA } from '../../lib/nawigacja';
+import { daneParafii } from '../../lib/tresci';
+
+const p = await daneParafii();
+---
+
+<Uklad
+  tytul="Parafia"
+  opis={`${p.nazwa} w ${p.miejscowosc_miejscownik} — kancelaria, duszpasterstwo, historia, cmentarz.`}
+>
+  <h1>Parafia</h1>
+  <ul class="hub">
+    {DZIAL_PARAFIA.map((x) => (
+      <li>
+        <a href={x.href}>
+          <span class="hub__tytul">
+            {x.etykieta} <span aria-hidden="true">→</span>
+          </span>
+          {x.opis && <span class="hub__opis">{x.opis}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</Uklad>
+
+<style>
+  .hub {
+    display: grid;
+    gap: var(--odstep-3);
+    margin: var(--odstep-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .hub {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .hub {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .hub a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-1);
+    height: 100%;
+    padding: var(--odstep-4) var(--odstep-5);
+    border-radius: var(--promien-karta);
+    background: var(--kolor-powierzchnia);
+    box-shadow: var(--cien-karta);
+    color: var(--kolor-tekst);
+    text-decoration: none;
+  }
+
+  .hub a:hover .hub__tytul {
+    text-decoration: underline;
+  }
+
+  .hub__tytul {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--odstep-2);
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-h3);
+    font-weight: 600;
+  }
+
+  .hub__tytul [aria-hidden] {
+    color: var(--kolor-akcent);
+  }
+
+  .hub__opis {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

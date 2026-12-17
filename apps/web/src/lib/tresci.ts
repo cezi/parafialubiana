@@ -81,3 +81,22 @@ export async function nadchodzaceMsze(chwila = new Date()): Promise<MszaZIntencj
 export async function wydarzenia() {
   return (await getCollection('wydarzenia')).map((e) => ({ id: e.id, dane: e.data, opis: e.body }));
 }
+
+// ---------- Strony stałe, grupy, duszpasterze, cmentarz (E2-5) ----------
+/** Strona stała z panelu (src/content/strony/<id>.md) — z treścią i dokumentami do pobrania. */
+export async function strona(id: string) {
+  const e = await getEntry('strony', id);
+  if (!e) throw new Error(`Brak strony stałej: src/content/strony/${id}.md`);
+  return { ...e.data, tresc: e.body ?? '' };
+}
+
+/** Aktywne grupy parafialne w kolejności z panelu. */
+export async function grupy() {
+  return (await getCollection('grupy', (e) => e.data.aktywna))
+    .map((e) => ({ id: e.id, ...e.data, opis: e.body?.trim() ?? '' }))
+    .sort((a, b) => a.kolejnosc - b.kolejnosc || a.nazwa.localeCompare(b.nazwa, 'pl'));
+}
+
+export const duszpasterze = async () =>
+  (await getEntry('duszpasterze', 'duszpasterze'))?.data ?? brak('duszpasterze');
+export const cmentarz = async () => (await getEntry('cmentarz', 'cmentarz'))?.data ?? brak('cmentarz');
