@@ -12,7 +12,8 @@ const p = await daneParafii();
 const s = await strona('kancelaria-parafialna');
 const adres = `${p.ulica}, ${p.kod_miasto}`;
 const trasa = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adres)}`;
-const osm = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adres)}`;
+// Wyszukiwanie po nazwie i adresie otwiera profil parafii w Mapach Google (bez osadzania mapy — brak cookies Google na naszej stronie).
+const profilGoogle = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.nazwa}, ${adres}`)}`;
 ---
 
 <Uklad tytul={s.tytul} {...(s.opis ? { opis: s.opis } : {})}>
@@ -60,8 +61,8 @@ const osm = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adr
         <Przycisk href={trasa} wariant="drugorzedny" zewnetrzny>
           Wyznacz trasę
         </Przycisk>
-        <Przycisk href={osm} wariant="obrys" zewnetrzny>
-          Pokaż na mapie
+        <Przycisk href={profilGoogle} wariant="obrys" zewnetrzny>
+          Zobacz w Mapach Google
         </Przycisk>
       </div>
     </Karta>

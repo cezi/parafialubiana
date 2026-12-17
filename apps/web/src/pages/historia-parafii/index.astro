@@ -1,5 +1,7 @@
 ---
 // Historia parafii (E2-5): treść z panelu (kalendarium, dzieje, opis kościoła) + proboszczowie z ustawień.
+import { Image } from 'astro:assets';
+import kosciol from '../../assets/kosciol-lubiana.jpg';
 import Karta from '../../components/Karta.astro';
 import Kicker from '../../components/Kicker.astro';
 import TrescStrony from '../../components/TrescStrony.astro';
@@ -18,6 +20,15 @@ const { proboszczowie } = await duszpasterze();
   <div class="uklad">
     <TrescStrony tresc={s.tresc} dokumenty={s.dokumenty} />
     <aside>
+      <figure class="zdjecie">
+        <Image
+          src={kosciol}
+          alt="Kościół św. Maksymiliana Marii Kolbego w Łubianie — wieża i czerwony dach od strony bocznej"
+          widths={[320, 512]}
+          sizes="(min-width: 60rem) 20rem, 100vw"
+        />
+        <figcaption>Kościół parafialny w Łubianie</figcaption>
+      </figure>
       <Karta tytul="Proboszczowie">
         <ol class="lista">
           {proboszczowie.map((x) => (
@@ -49,6 +60,23 @@ const { proboszczowie } = await duszpasterze();
       position: sticky;
       top: var(--odstep-4);
     }
+  }
+
+  .zdjecie {
+    margin: 0 0 var(--odstep-4);
+  }
+
+  .zdjecie img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--promien-maly);
+  }
+
+  .zdjecie figcaption {
+    margin-top: var(--odstep-2);
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
   }
 
   .lista {
