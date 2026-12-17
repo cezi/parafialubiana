@@ -53,7 +53,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E2-1 | Schematy Content Collections + walidacja w CI | cms | done | #27 |
 | E2-2 | Konfiguracja Sveltia CMS | cms | done | #28 |
 | E2-3 | Widoki: Start, Ogłoszenia, Intencje, Msze i nabożeństwa | frontend | done | #29 |
-| E2-4 | Terminarz (lista, miesiąc, ICS, cykliczność) | frontend | todo | #30 |
+| E2-4 | Terminarz (lista, miesiąc, ICS, cykliczność) | frontend | done | #30 |
 | E2-5 | Strony parafii (kancelaria, Duszpasterze, grupy, historia, cmentarz, biuletyn, ochrona dzieci, RODO) | frontend, cms | todo | #31 |
 | E2-6 | Nekrologi | frontend, cms | todo | #32 |
 | E2-7 | Migracja treści z WordPress (bez galerii) | migracja | todo | #33 |
