@@ -37,10 +37,10 @@ Wysłuchamy Cię i pomożemy.
 
 ---
 
-*Pełna wersja zasad: standardy ochrony małoletnich w parafii (na podstawie „Propozycji standardów ochrony dzieci w duszpasterstwie parafialnym dla diecezji pelplińskiej”, 2024) oraz „Wytyczne dotyczące ochrony dzieci i młodzieży w diecezji pelplińskiej” (2020).*
+*Pełna wersja: „Standardy ochrony małoletnich w Parafii pw. św. Maksymiliana Marii Kolbego w Łubianie” — na stronie internetowej parafii i w kancelarii parafialnej.*
 
 <!--
-PROJEKT do zatwierdzenia przez Księdza Proboszcza (przygotowany 2026-12-17, uzupełniony tego samego dnia
+ZATWIERDZONE przez Księdza Proboszcza 2026-12-18 (projekt przygotowany 2026-12-17, uzupełniony tego samego dnia
 o Propozycję standardów diecezji z 2024 r. — https://diecezja-pelplin.pl/ochrona-dzieci-i-mlodziezy/).
 Źródła każdej zasady: P = Propozycja standardów 2024 (Standard.punkt), W = Wytyczne 2020.
 - sam na sam, przejrzystość, do 20:00 — P 4.1, 4.2; W II.A.16, II.A.2

@@ -150,10 +150,13 @@ test('ochrona dzieci: telefony pomocowe, osoba zaufana, dokument PDF', async ({ 
   await page.goto('/ochrona-dzieci-i-mlodziezy/');
   await expect(page.getByRole('link', { name: /116 111/ })).toHaveAttribute('href', 'tel:116111');
   await expect(page.getByText(/Osoba zaufana/)).toBeVisible();
-  const pdf = page.getByRole('link', { name: /Wytyczne/ }).last();
-  const odp = await request.get((await pdf.getAttribute('href'))!);
-  expect(odp.ok()).toBe(true);
-  expect((await odp.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  await expect(page.getByRole('heading', { name: /zasady dla dzieci i młodzieży/ })).toBeVisible();
+  for (const nazwa of [/Wytyczne/, /zasady dla dzieci i młodzieży \(do wydruku\)/]) {
+    const pdf = page.getByRole('link', { name: nazwa }).last();
+    const odp = await request.get((await pdf.getAttribute('href'))!);
+    expect(odp.ok()).toBe(true);
+    expect((await odp.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  }
 });
 
 test('duszpasterstwo: wyróżniona grupa i lista grup', async ({ page }) => {

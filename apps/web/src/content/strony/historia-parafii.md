@@ -7,7 +7,7 @@ opis: Dzieje parafii św. Maksymiliana Marii Kolbego w Łubianie — od domowej 
 
 - **1968** — ks. Kilian Felskowski otrzymuje zgodę na otwarcie domowej kaplicy w Łubianie, należącej wtedy do parafii Świętej Trójcy w Kościerzynie.
 - **1981** — w domu państwa Wandy i Kazimierza Błaszkowskich powstaje punkt katechetyczny.
-- **1 lipca 1983** — bp Marian Przykucki kieruje do Łubiany pierwszego duszpasterza, ks. Augustyniaka.
+- **1 lipca 1983** — bp Marian Przykucki kieruje do Łubiany pierwszego duszpasterza, ks. Bogdana Augustyniaka.
 - **26 października 1983** — erygowanie Parafii pw. św. Maksymiliana Marii Kolbego w Łubianie.
 - **8 grudnia 1983** — pierwsza Msza św. w dolnej części budowanego kościoła.
 - **5 czerwca 1984** — poświęcenie i wmurowanie kamienia węgłowego; parafia liczy 1186 mieszkańców.

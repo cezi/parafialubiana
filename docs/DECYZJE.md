@@ -277,6 +277,12 @@ osoba pierwszego kontaktu, zdjęcia w Kronice, autor zmian.
 3. **Zasada redakcyjna** (instrukcja redaktora, E5-8): w intencjach za osoby żyjące, zwłaszcza „o zdrowie”, tylko imię, bez nazwiska; nekrologi — gdy rodzina sobie nie życzy, nie publikujemy (zasada z 25.11).
 4. Na stronie intencje widoczne w bieżącym i następnym tygodniu (bez publicznego archiwum intencji) — do potwierdzenia w E2-3.
 
+### D-17. Ochrona dzieci i dane historyczne — ustalenia z Proboszczem (2026-12-18)
+
+1. **Wersja skrócona standardów** („Bezpieczni w naszej parafii”, `docs/ochrona-dzieci/standardy-wersja-skrocona.md`) — **zatwierdzona przez Proboszcza**; publikowana na stronie `/ochrona-dzieci-i-mlodziezy/` i jako PDF do gabloty.
+2. **Pełne standardy** — Proboszcz zgodził się na przygotowanie projektu do podpisu: `docs/ochrona-dzieci/standardy-ochrony-maloletnich-parafia-lubiana.md` (+ PDF, 15 stron z załącznikami 2–7). Publikacja na stronie po podpisaniu. Załącznik nr 7 (zgoda rodziców na udział i wizerunek) jest też wzorem dla E2-10.
+3. **Pierwszy proboszcz: ks. kan. Bogdan Augustyniak** — imię jak na dotychczasowej stronie parafii (w ankiecie z 25.11 było „Bogusław”).
+
 ---
 
 ## Podsumowanie rekomendacji (stan sprzed decyzji — wybory powyżej przy każdej decyzji)
