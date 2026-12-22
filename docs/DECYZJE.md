@@ -284,7 +284,8 @@ osoba pierwszego kontaktu, zdjęcia w Kronice, autor zmian.
 3. **Aktualizacja 2026-12-22:** Proboszcz **przyjął i podpisał pełne standardy** oraz **zaakceptował wzory zgody rodziców** (zał. 7; E2-10 zamknięte). Standardy, zgoda rodziców i deklaracja dla personelu (zał. 3) opublikowane jako PDF na `/ochrona-dzieci-i-mlodziezy/`. Następny przegląd standardów: grudzień 2028 (§ 27).
 4. **Nekrologi — liczenie 7 dni (E2-6):** nekrolog jest widoczny od dnia śmierci przez 7 dni, ale zawsze do dnia po pogrzebie (gdy pogrzeb jest później niż tydzień po śmierci). Znika przy nocnej przebudowie strony. Lista na `/nekrologi/`, karta „Zmarli parafianie” na Start tylko gdy są aktualne nekrologi.
 5. **SEO przed przeniesieniem domeny (E2-8):** adres roboczy `*.workers.dev` ma nagłówek `X-Robots-Tag: noindex` (reguła z pełnym adresem w `_headers`, nie obejmuje parafialubiana.pl). Adresy kanoniczne, Open Graph i `sitemap.xml` wskazują już parafialubiana.pl — po przełączeniu DNS (E5-6) strona jest od razu gotowa do indeksowania; do tego czasu Google indeksuje stary WordPress. Lighthouse SEO lokalnie: 100 (na workers.dev audyt „indeksowanie” celowo nie przejdzie).
-6. **Pierwszy proboszcz: ks. kan. Bogdan Augustyniak** — imię jak na dotychczasowej stronie parafii (w ankiecie z 25.11 było „Bogusław”).
+6. **AI (2026-12-22):** `/llms.txt` generowany przy budowaniu (opis parafii, Msze, kontakt, najważniejsze strony) — **bez intencji, nekrologów i Kroniki** (D-16). `robots.txt`: `Content-Signal: search=yes, ai-input=yes, ai-train=no`. **Bez wersji `.md` stron** — Google Search nie używa llms.txt ani Markdown (poradnik Google Cloud z XII 2026 zalecający .md został wycofany), a osobna treść dla botów grozi uznaniem za cloaking. Przy E5-6 sprawdzić w Cloudflare, czy na własnej domenie nie jest włączone blokowanie botów AI.
+7. **Pierwszy proboszcz: ks. kan. Bogdan Augustyniak** — imię jak na dotychczasowej stronie parafii (w ankiecie z 25.11 było „Bogusław”).
 
 ---
 

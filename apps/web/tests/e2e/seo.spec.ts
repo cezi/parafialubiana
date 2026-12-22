@@ -20,6 +20,17 @@ test('robots.txt wskazuje mapę strony i blokuje panel', async ({ request }) => 
   const txt = await (await request.get('/robots.txt')).text();
   expect(txt).toContain('Sitemap: https://parafialubiana.pl/sitemap.xml');
   expect(txt).toContain('Disallow: /admin/');
+  expect(txt).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=no');
+});
+
+test('llms.txt: opis parafii i strony, bez intencji, nekrologów i Kroniki (D-16)', async ({ request }) => {
+  const odp = await request.get('/llms.txt');
+  expect(odp.ok()).toBe(true);
+  const txt = await odp.text();
+  expect(txt).toMatch(/^# Parafia /);
+  expect(txt).toContain('https://parafialubiana.pl/ogloszenia/');
+  expect(txt).toMatch(/Msze święte: w niedziele o \d/);
+  expect(txt).not.toMatch(/intencje-mszalne|nekrologi|kronika/);
 });
 
 test('Open Graph i kanoniczny adres', async ({ page }) => {
