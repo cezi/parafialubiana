@@ -2,8 +2,14 @@
 tytul: Ochrona dzieci i młodzieży
 opis: Zasady ochrony dzieci i młodzieży w parafii w Łubianie — osoba zaufana, delegaci Biskupa, telefony zaufania i dokumenty.
 dokumenty:
+  - nazwa: Standardy ochrony małoletnich w Parafii św. Maksymiliana Marii Kolbego w Łubianie (2026)
+    plik: /uploads/dokumenty/standardy-ochrony-maloletnich-parafia-lubiana.pdf
   - nazwa: Bezpieczni w naszej parafii — zasady dla dzieci i młodzieży (do wydruku)
     plik: /uploads/dokumenty/zasady-ochrony-dzieci-wersja-dla-dzieci-i-mlodziezy.pdf
+  - nazwa: Zgoda rodziców na udział dziecka w zajęciach parafialnych i na publikację wizerunku (formularz)
+    plik: /uploads/dokumenty/zgoda-rodzicow-udzial-w-zajeciach-i-wizerunek.pdf
+  - nazwa: Deklaracja przestrzegania standardów — dla osób posługujących wśród dzieci (formularz)
+    plik: /uploads/dokumenty/deklaracja-przestrzegania-standardow-ochrony-maloletnich.pdf
   - nazwa: Wytyczne dotyczące ochrony dzieci i młodzieży w diecezji pelplińskiej (2020)
     plik: /uploads/dokumenty/wytyczne-ochrona-dzieci-diecezja-pelplinska-2020.pdf
 ---
@@ -58,4 +64,11 @@ Wysłuchamy Cię i pomożemy.
 
 ## Standardy ochrony małoletnich w parafii
 
-Pełne standardy ochrony małoletnich naszej parafii, opracowane na podstawie „Propozycji standardów ochrony dzieci w duszpasterstwie parafialnym dla diecezji pelplińskiej” (2024), zostaną opublikowane tutaj po ich podpisaniu przez Księdza Proboszcza. Obowiązują one razem z Wytycznymi diecezji pelplińskiej (do pobrania poniżej).
+W grudniu 2026 r. Ksiądz Proboszcz przyjął **Standardy ochrony małoletnich** naszej parafii, opracowane na podstawie „Propozycji standardów ochrony dzieci w duszpasterstwie parafialnym dla diecezji pelplińskiej” (2024). Standardy określają m.in.:
+
+- zasady bezpiecznych relacji dorosłych z dziećmi i zachowania niedozwolone;
+- sprawdzanie osób, które posługują wśród dzieci (rejestry, deklaracja przestrzegania zasad, szkolenia co dwa lata);
+- sposób reagowania, gdy dziecku dzieje się krzywda, i pomoc dla dziecka oraz jego rodziny;
+- zasady wyjazdów, kontaktu przez internet i ochrony wizerunku dzieci — zdjęcia, na których dziecko jest rozpoznawalne, publikujemy wyłącznie za pisemną zgodą rodziców.
+
+Standardy obowiązują razem z Wytycznymi diecezji pelplińskiej. Wszystkie dokumenty i formularze są do pobrania poniżej oraz do wglądu w kancelarii parafialnej.

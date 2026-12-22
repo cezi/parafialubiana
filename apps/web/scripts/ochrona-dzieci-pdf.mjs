@@ -1,6 +1,8 @@
 // Generuje PDF (A4) dokumentów ochrony dzieci z Markdown w docs/ochrona-dzieci/.
 //   node scripts/ochrona-dzieci-pdf.mjs                    → wersja skrócona (plakat, 1 strona)
 //   node scripts/ochrona-dzieci-pdf.mjs <plik.md> [cel.pdf] → dowolny dokument (np. pełne standardy do podpisu)
+//   node scripts/ochrona-dzieci-pdf.mjs <plik.md> <cel.pdf> "Załącznik nr 7" → tylko sekcja od nagłówka ## z tym tekstem
+//     do następnego podziału strony (formularz do osobnego wydruku)
 // Komentarz HTML na końcu pliku (źródła, uwagi) nie trafia do PDF.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +12,19 @@ import { marked } from 'marked';
 const KATALOG = fileURLToPath(new URL('../../../docs/ochrona-dzieci/', import.meta.url));
 const zrodlo = process.argv[2] ?? 'standardy-wersja-skrocona.md';
 const plakat = zrodlo === 'standardy-wersja-skrocona.md';
-const md = readFileSync(KATALOG + zrodlo, 'utf8').split('<!--')[0];
+const caly = readFileSync(KATALOG + zrodlo, 'utf8').split('<!--')[0];
+const sekcja = process.argv[4];
+const md = sekcja ? wytnijSekcje(caly, sekcja) : caly;
+
+function wytnijSekcje(tekst, naglowek) {
+  // Zwykłe porównanie tekstu (bez RegExp z argumentu wiersza poleceń).
+  const linia = tekst.split('\n').find((l) => l.startsWith('## ') && l.includes(naglowek));
+  const poczatek = linia === undefined ? -1 : tekst.indexOf(linia);
+  if (poczatek < 0) throw new Error(`Brak sekcji „${naglowek}” w ${zrodlo}`);
+  const reszta = tekst.slice(poczatek);
+  const koniec = reszta.indexOf('<div class="nowa-strona">');
+  return koniec < 0 ? reszta : reszta.slice(0, koniec);
+}
 // Czcionki osadzone jako data URL — strona z setContent() nie może czytać plików file://.
 const font = (pakiet, plik) =>
   `url(data:font/woff2;base64,${readFileSync(new URL(`../node_modules/@fontsource-variable/${pakiet}/files/${plik}`, import.meta.url)).toString('base64')})`;
