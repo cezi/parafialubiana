@@ -20,3 +20,8 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://avatars.githubusercontent.com https://*.githubusercontent.com; media-src 'self' blob:; frame-src blob:; font-src 'self' data:; connect-src 'self' blob: data: https://api.github.com https://*.githubusercontent.com https://parafialubiana-cms.parafialubiana.workers.dev wss://parafialubiana-cms.parafialubiana.workers.dev; worker-src 'self' blob:; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
+
+# Adres roboczy *.workers.dev — poza wyszukiwarkami (strona docelowa: parafialubiana.pl, E5-6).
+# Reguła z pełnym adresem obejmuje tylko workers.dev, nie własną domenę (dokumentacja Cloudflare: Static Assets → Headers).
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

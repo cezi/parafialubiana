@@ -32,7 +32,7 @@ const sciezka = Astro.url.pathname;
 const tytul = etykietaDla(sciezka) ?? 'Strona w przygotowaniu';
 ---
 
-<Uklad tytul={tytul}>
+<Uklad tytul={tytul} noindex>
   <h1>{tytul}</h1>
   <p>Ta część nowej strony jest w przygotowaniu.</p>
 </Uklad>

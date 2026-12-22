@@ -7,21 +7,33 @@ import '../styles/baza.css';
 import Naglowek from '../components/Naglowek.astro';
 import PasekZakladek from '../components/PasekZakladek.astro';
 import Stopka from '../components/Stopka.astro';
+import { jsonLd, NAZWA_PARAFII, OBRAZ_OG } from '../lib/seo';
 
 interface Props {
   tytul?: string;
   opis?: string;
   /** Strona pomocnicza (np. wzornik) — poza wyszukiwarkami. */
   noindex?: boolean;
+  /** Typ Open Graph: „article” dla ogłoszeń i wydarzeń. */
+  typ?: 'website' | 'article';
+  /** Obraz podglądu linku (ścieżka od korzenia); domyślnie zdjęcie kościoła z nazwą parafii. */
+  obraz?: string | undefined;
+  /** Dane strukturalne schema.org (lib/seo.ts). */
+  daneStrukturalne?: object | undefined;
 }
 
-const NAZWA = 'Parafia św. Maksymiliana Marii Kolbego w Łubianie';
+const NAZWA = NAZWA_PARAFII;
 const {
   tytul,
   noindex = false,
+  typ = 'website',
+  obraz = OBRAZ_OG,
+  daneStrukturalne,
   opis = 'Ogłoszenia, intencje mszalne, nabożeństwa i wydarzenia parafii w Łubianie.',
 } = Astro.props;
 const pelnyTytul = tytul ? `${tytul} — ${NAZWA}` : NAZWA;
+const kanoniczny = new URL(Astro.url.pathname, Astro.site).href;
+const obrazUrl = new URL(obraz, Astro.site).href;
 ---
 
 <!doctype html>
@@ -32,8 +44,19 @@ const pelnyTytul = tytul ? `${tytul} — ${NAZWA}` : NAZWA;
     <meta name="description" content={opis} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#efe8db" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={kanoniczny} />
     <title>{pelnyTytul}</title>
+    <meta property="og:type" content={typ} />
+    <meta property="og:site_name" content={NAZWA} />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:title" content={tytul ?? NAZWA} />
+    <meta property="og:description" content={opis} />
+    <meta property="og:url" content={kanoniczny} />
+    <meta property="og:image" content={obrazUrl} />
+    {obraz === OBRAZ_OG && <meta property="og:image:width" content="1200" />}
+    {obraz === OBRAZ_OG && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {daneStrukturalne && <script type="application/ld+json" set:html={jsonLd(daneStrukturalne)} />}
   </head>
   <body>
     <a href="#tresc" class="przejdz-do-tresci">
