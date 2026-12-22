@@ -12,6 +12,18 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Pliki tekstowe w UTF-8 — bez charset przeglądarka zgaduje kodowanie (Windows-1250/1252) i psuje polskie znaki.
+# Plik z prerenderowanego endpointu traci nagłówki z kodu (Response), więc ustawiamy je tutaj.
+/llms.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+/robots.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+/*.ics
+  ! Content-Type
+  Content-Type: text/calendar; charset=utf-8
+
 # Panel treści (Sveltia CMS) — własna CSP: GitHub API i Worker logowania (Additions, https + wss).
 # „! Content-Security-Policy” usuwa ogólną politykę z „/*” (dwie polityki naraz by się sumowały).
 # 'unsafe-inline' w style-src — wymaga go interfejs Sveltii; 'wasm-unsafe-eval' — konwersja zdjęć do WebP w Safari.

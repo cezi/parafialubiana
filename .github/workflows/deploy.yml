@@ -66,3 +66,7 @@ jobs:
           curl -sI "$URL/" | grep -i '^content-security-policy:' || { echo 'Brak nagłówka CSP'; exit 1; }
           KOD404=$(curl -s -o /dev/null -w '%{http_code}' "$URL/nie-ma-takiej-strony/")
           echo "Nieistniejąca strona: HTTP $KOD404"; [ "$KOD404" = 404 ]
+          # Pliki tekstowe z charset=utf-8 (polskie znaki), strony nadal jako HTML
+          curl -sI "$URL/llms.txt" | grep -i '^content-type: text/plain; charset=utf-8' || { echo 'llms.txt bez charset=utf-8'; exit 1; }
+          curl -sI "$URL/terminarz/kalendarz.ics" | grep -i '^content-type: text/calendar; charset=utf-8' || { echo 'ICS bez charset=utf-8'; exit 1; }
+          curl -sI "$URL/terminarz/" | grep -i '^content-type: text/html' || { echo 'Terminarz nie jako HTML'; exit 1; }
