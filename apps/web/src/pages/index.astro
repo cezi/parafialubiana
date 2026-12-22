@@ -9,6 +9,7 @@ import Uklad from '../layouts/Uklad.astro';
 import { dodajDni, dzisiajLokalnie } from '../lib/czas';
 import { OCHRONA_DZIECI } from '../lib/nawigacja';
 import { opisTerminu } from '../lib/nekrologi';
+import { daneKosciola } from '../lib/seo';
 import { opisGodziny, terminyWPrzedziale } from '../lib/terminarz';
 import {
   daneParafii,
@@ -31,7 +32,7 @@ const zmarli = await nekrologiAktualne();
 const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', ');
 ---
 
-<Uklad>
+<Uklad daneStrukturalne={daneKosciola(parafia, Astro.site!)}>
   <h1 class="sr-only">
     {parafia.nazwa} w {parafia.miejscowosc_miejscownik}
   </h1>

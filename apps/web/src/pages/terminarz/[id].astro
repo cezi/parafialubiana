@@ -6,8 +6,9 @@ import PrzyciskiAkcji from '../../components/PrzyciskiAkcji.astro';
 import Uklad from '../../layouts/Uklad.astro';
 import { dzisiajLokalnie, formatujDate, lokalnyDoUTC } from '../../lib/czas';
 import { markdownBlok } from '../../lib/markdown';
+import { daneWydarzenia } from '../../lib/seo';
 import { dzienSlownie, opisCyklicznosci, opisGodziny, terminy } from '../../lib/terminarz';
-import { wydarzenia } from '../../lib/tresci';
+import { daneParafii, wydarzenia } from '../../lib/tresci';
 
 export const getStaticPaths = (async () =>
   (await wydarzenia()).map((wpis) => ({
@@ -36,9 +37,21 @@ const powtarzanie = opisCyklicznosci(w);
 const odwolaneCale = w.status === 'odwolane';
 const minelo = nadchodzace.length === 0;
 const opisStrony = `${w.tytul} — ${kiedy}${w.miejsce ? `, ${w.miejsce}` : ''}. Parafia w Łubianie.`;
+const dane = daneWydarzenia(glowny, {
+  url: new URL(Astro.url.pathname, Astro.site),
+  opis: opisStrony,
+  odwolaneCale,
+  parafia: await daneParafii(),
+});
 ---
 
-<Uklad tytul={w.tytul} opis={opisStrony}>
+<Uklad
+  tytul={w.tytul}
+  opis={opisStrony}
+  typ="article"
+  {...(grafika ? { obraz: grafika } : {})}
+  daneStrukturalne={dane}
+>
   <p class="kicker">
     <a href="/terminarz/">Terminarz</a>
   </p>
