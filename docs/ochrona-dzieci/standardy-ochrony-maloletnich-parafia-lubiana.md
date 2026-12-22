@@ -389,7 +389,8 @@ Zgodę mogę w każdej chwili wycofać, składając oświadczenie w kancelarii p
 </div>
 
 <!--
-PROJEKT DO PODPISU — przygotowany 2026-12-18 na prośbę wykonawcy (Proboszcz zgodził się na przygotowanie projektu).
+PRZYJĘTE I PODPISANE przez Proboszcza (potwierdzenie 2026-12-22; oryginał z podpisem w kancelarii). Projekt z 2026-12-18.
+Wzór zgody rodziców (zał. 7) zaakceptowany — zamyka E2-10.
 Źródła:
 - P = „Propozycja standardów ochrony dzieci w duszpasterstwie parafialnym dla diecezji pelplińskiej” (2024),
   docs/ochrona-dzieci/Propozycja-standardow-…-2024.pdf — Standardy 1–7 przeniesione niemal w całości (poprawione literówki).
@@ -403,6 +404,6 @@ PROJEKT DO PODPISU — przygotowany 2026-12-18 na prośbę wykonawcy (Proboszcz 
 - § 13 jest SUROWSZY niż P 4.16 i (Propozycja dopuszcza zdjęcia dużych grup bez zgody) — zgodnie z decyzją parafii:
   rozpoznawalne dzieci tylko za pisemną zgodą rodziców. Zał. 7 realizuje też E2-10 (wzór zgody na publikację zdjęć).
 - § 12 ust. 3 zakłada, że parafia NIE udostępnia dzieciom internetu — do potwierdzenia przez Proboszcza.
-- Do sprawdzenia przed podpisem: nazwy instytucji lokalnych w § 16 ust. 6 (Sąd Rejonowy w Kościerzynie, GOPS),
+- Uwagi do projektu (przed podpisem): nazwy instytucji lokalnych w § 16 ust. 6 (Sąd Rejonowy w Kościerzynie, GOPS),
   numery telefonów zaufania w § 18 ust. 2.
 -->

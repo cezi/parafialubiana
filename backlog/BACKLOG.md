@@ -59,7 +59,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E2-7 | Migracja treści z WordPress (bez galerii) | migracja | todo | #33 |
 | E2-8 | SEO | frontend | todo | #34 |
 | E2-9 | Kronika parafii | frontend, cms | todo | #35 |
-| E2-10 | Wzór pisemnej zgody rodziców na publikację zdjęć dzieci | cms | todo | #68 |
+| E2-10 | Wzór pisemnej zgody rodziców na publikację zdjęć dzieci | cms | done | #68 |
 | E2-11 | Tematy ogłoszeń: lista w panelu, filtry, strony tematów | frontend, cms | done | #72 |
 
 ## Etap 3 — PWA
