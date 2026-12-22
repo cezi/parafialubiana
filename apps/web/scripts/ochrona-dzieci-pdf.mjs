@@ -17,7 +17,9 @@ const sekcja = process.argv[4];
 const md = sekcja ? wytnijSekcje(caly, sekcja) : caly;
 
 function wytnijSekcje(tekst, naglowek) {
-  const poczatek = tekst.search(new RegExp(`^## .*${naglowek}`, 'm'));
+  // Zwykłe porównanie tekstu (bez RegExp z argumentu wiersza poleceń).
+  const linia = tekst.split('\n').find((l) => l.startsWith('## ') && l.includes(naglowek));
+  const poczatek = linia === undefined ? -1 : tekst.indexOf(linia);
   if (poczatek < 0) throw new Error(`Brak sekcji „${naglowek}” w ${zrodlo}`);
   const reszta = tekst.slice(poczatek);
   const koniec = reszta.indexOf('<div class="nowa-strona">');
