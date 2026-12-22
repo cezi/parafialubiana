@@ -1,9 +1,9 @@
 ---
 // Nekrologi (E2-6): zmarli parafianie — widoczni 7 dni, bez zdjęć; strona przebudowuje się co noc.
 import Karta from '../../components/Karta.astro';
+import KartaNekrologu from '../../components/KartaNekrologu.astro';
 import Kicker from '../../components/Kicker.astro';
 import Uklad from '../../layouts/Uklad.astro';
-import { opisSmierci, opisTerminu } from '../../lib/nekrologi';
 import { PARAFIA_HUB } from '../../lib/nawigacja';
 import { nekrologiAktualne } from '../../lib/tresci';
 
@@ -19,45 +19,7 @@ const lista = await nekrologiAktualne();
     <ul class="lista">
       {lista.map((n) => (
         <li id={n.id}>
-          <Karta element="article">
-            <h2 class="nazwisko">
-              <span aria-hidden="true" class="krzyz">
-                †
-              </span>{' '}
-              {n.imie_nazwisko}
-            </h2>
-            <p class="smierc">{opisSmierci(n)}</p>
-            <dl class="szczegoly">
-              {n.rozaniec && (
-                <div>
-                  <dt>Różaniec</dt>
-                  <dd>
-                    {opisTerminu(n.rozaniec)}
-                    {n.rozaniec.miejsce && (
-                      <>
-                        <br />
-                        {n.rozaniec.miejsce}
-                      </>
-                    )}
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt>Pogrzeb</dt>
-                <dd>
-                  {opisTerminu(n.pogrzeb)}
-                  <br />
-                  {n.pogrzeb.miejsce}
-                </dd>
-              </div>
-              {n.miejsce_pochowku && (
-                <div>
-                  <dt>Miejsce pochówku</dt>
-                  <dd>{n.miejsce_pochowku}</dd>
-                </div>
-              )}
-            </dl>
-          </Karta>
+          <KartaNekrologu n={n} />
         </li>
       ))}
     </ul>
@@ -94,37 +56,6 @@ const lista = await nekrologiAktualne();
     .lista {
       grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
     }
-  }
-
-  .nazwisko {
-    margin: 0;
-  }
-
-  .krzyz {
-    color: var(--kolor-akcent);
-  }
-
-  .smierc {
-    margin: var(--odstep-1) 0 var(--odstep-3);
-    color: var(--kolor-tekst-drugorzedny);
-  }
-
-  .szczegoly {
-    display: grid;
-    gap: var(--odstep-2);
-    margin: 0;
-  }
-
-  .szczegoly dt {
-    font-size: var(--tekst-drobny);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--kolor-tekst-drugorzedny);
-  }
-
-  .szczegoly dd {
-    margin: 0;
   }
 
   .pusto {

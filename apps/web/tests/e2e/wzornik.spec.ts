@@ -10,6 +10,8 @@ test('wzornik: komponenty, noindex, dostępność (axe)', async ({ page }) => {
     'tel:+48511164621',
   );
   await expect(page.getByText('Odwołane')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Jan Przykładowy/ })).toBeVisible();
+  await expect(page.getByText('zm. 20 grudnia 2026 r., w wieku 84 lat')).toBeVisible();
 
   const wynik = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

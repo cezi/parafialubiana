@@ -1,0 +1,89 @@
+---
+// Karta nekrologu (E2-6): imię i nazwisko, data śmierci i wiek, różaniec, pogrzeb, miejsce pochówku — bez zdjęcia.
+// Używana na /nekrologi/ i we wzorniku (dane przykładowe).
+import { opisSmierci, opisTerminu, type Nekrolog } from '../lib/nekrologi';
+import Karta from './Karta.astro';
+
+interface Props {
+  n: Omit<Nekrolog, 'id'>;
+  /** Poziom nagłówka z imieniem i nazwiskiem (2 na liście, 3 pod nagłówkiem sekcji). */
+  poziom?: 2 | 3;
+}
+
+const { n, poziom = 2 } = Astro.props;
+const Naglowek = poziom === 2 ? 'h2' : 'h3';
+---
+
+<Karta element="article">
+  <Naglowek class="nazwisko">
+    <span aria-hidden="true" class="krzyz">
+      †
+    </span>{' '}
+    {n.imie_nazwisko}
+  </Naglowek>
+  <p class="smierc">{opisSmierci(n)}</p>
+  <dl class="szczegoly">
+    {n.rozaniec && (
+      <div>
+        <dt>Różaniec</dt>
+        <dd>
+          {opisTerminu(n.rozaniec)}
+          {n.rozaniec.miejsce && (
+            <>
+              <br />
+              {n.rozaniec.miejsce}
+            </>
+          )}
+        </dd>
+      </div>
+    )}
+    <div>
+      <dt>Pogrzeb</dt>
+      <dd>
+        {opisTerminu(n.pogrzeb)}
+        <br />
+        {n.pogrzeb.miejsce}
+      </dd>
+    </div>
+    {n.miejsce_pochowku && (
+      <div>
+        <dt>Miejsce pochówku</dt>
+        <dd>{n.miejsce_pochowku}</dd>
+      </div>
+    )}
+  </dl>
+</Karta>
+
+<style>
+  .nazwisko {
+    margin: 0;
+    font-size: var(--tekst-h2); /* tak samo jak h2 na liście i h3 we wzorniku */
+  }
+
+  .krzyz {
+    color: var(--kolor-akcent);
+  }
+
+  .smierc {
+    margin: var(--odstep-1) 0 var(--odstep-3);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .szczegoly {
+    display: grid;
+    gap: var(--odstep-2);
+    margin: 0;
+  }
+
+  .szczegoly dt {
+    font-size: var(--tekst-drobny);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .szczegoly dd {
+    margin: 0;
+  }
+</style>

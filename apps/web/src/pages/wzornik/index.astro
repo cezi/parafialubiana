@@ -2,6 +2,7 @@
 // Wzornik komponentów (E1-4) — do przeglądu wyglądu na żywo. Poza wyszukiwarkami; usunąć lub zostawić przed startem (E5).
 import DzienIntencji from '../../components/DzienIntencji.astro';
 import Karta from '../../components/Karta.astro';
+import KartaNekrologu from '../../components/KartaNekrologu.astro';
 import KartaMszy from '../../components/KartaMszy.astro';
 import KartaWydarzenia from '../../components/KartaWydarzenia.astro';
 import KontaktParafii from '../../components/KontaktParafii.astro';
@@ -79,6 +80,25 @@ import Uklad from '../../layouts/Uklad.astro';
     />
   </Karta>
 
+  <h2 class="sekcja">Nekrolog</h2>
+  <p>
+    Wzór wyglądu — osoba i dane są fikcyjne. Na stronie nekrologi są widoczne 7 dni (zawsze do dnia po
+    pogrzebie).
+  </p>
+  <div class="wzor-nekrologu">
+    <KartaNekrologu
+      poziom={3}
+      n={{
+        imie_nazwisko: 'Jan Przykładowy',
+        wiek: 84,
+        data_smierci: '2026-12-20',
+        rozaniec: { data: '2026-12-22', godzina: '18:00', miejsce: 'kościół parafialny' },
+        pogrzeb: { data: '2026-12-23', godzina: '11:00', miejsce: 'Kościół parafialny w Łubianie' },
+        miejsce_pochowku: 'Cmentarz parafialny w Łubianie',
+      }}
+    />
+  </div>
+
   <h2 class="sekcja">Przyciski i pigułki</h2>
   <div class="rzad">
     <Przycisk>Główny</Przycisk>
@@ -98,6 +118,10 @@ import Uklad from '../../layouts/Uklad.astro';
 </Uklad>
 
 <style>
+  .wzor-nekrologu {
+    max-width: 26rem;
+  }
+
   .siatka {
     display: grid;
     gap: var(--odstep-4);
