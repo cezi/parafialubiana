@@ -1,4 +1,6 @@
 User-agent: *
+# Sygnały treści (contentsignals.org): wyszukiwarki i odpowiedzi AI z linkiem do strony — tak; trenowanie modeli — nie.
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /admin/
 
 Sitemap: https://parafialubiana.pl/sitemap.xml
