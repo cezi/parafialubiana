@@ -1,0 +1,140 @@
+---
+// Nekrologi (E2-6): zmarli parafianie — widoczni 7 dni, bez zdjęć; strona przebudowuje się co noc.
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { opisSmierci, opisTerminu } from '../../lib/nekrologi';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { nekrologiAktualne } from '../../lib/tresci';
+
+const lista = await nekrologiAktualne();
+---
+
+<Uklad tytul="Nekrologi" opis="Zmarli parafianie — terminy pogrzebów i różańców w parafii w Łubianie.">
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>Nekrologi</h1>
+  <p class="modlitwa">Wieczny odpoczynek racz im dać, Panie, a światłość wiekuista niechaj im świeci.</p>
+
+  {lista.length > 0 ? (
+    <ul class="lista">
+      {lista.map((n) => (
+        <li id={n.id}>
+          <Karta element="article">
+            <h2 class="nazwisko">
+              <span aria-hidden="true" class="krzyz">
+                †
+              </span>{' '}
+              {n.imie_nazwisko}
+            </h2>
+            <p class="smierc">{opisSmierci(n)}</p>
+            <dl class="szczegoly">
+              {n.rozaniec && (
+                <div>
+                  <dt>Różaniec</dt>
+                  <dd>
+                    {opisTerminu(n.rozaniec)}
+                    {n.rozaniec.miejsce && (
+                      <>
+                        <br />
+                        {n.rozaniec.miejsce}
+                      </>
+                    )}
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Pogrzeb</dt>
+                <dd>
+                  {opisTerminu(n.pogrzeb)}
+                  <br />
+                  {n.pogrzeb.miejsce}
+                </dd>
+              </div>
+              {n.miejsce_pochowku && (
+                <div>
+                  <dt>Miejsce pochówku</dt>
+                  <dd>{n.miejsce_pochowku}</dd>
+                </div>
+              )}
+            </dl>
+          </Karta>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <Karta>
+      <p class="pusto">Obecnie nie ma nekrologów.</p>
+    </Karta>
+  )}
+
+  <p class="dopisek">
+    Nekrolog jest widoczny przez 7 dni (zawsze do dnia po pogrzebie). Nie publikujemy go, gdy rodzina sobie
+    tego nie życzy — prosimy o informację w <a href="/kancelaria-parafialna/">kancelarii parafialnej</a>.
+  </p>
+</Uklad>
+
+<style>
+  .modlitwa {
+    max-width: 40rem;
+    margin: 0 0 var(--odstep-4);
+    font-family: var(--font-szeryf);
+    font-style: italic;
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .lista {
+    display: grid;
+    gap: var(--odstep-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .lista {
+      grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+    }
+  }
+
+  .nazwisko {
+    margin: 0;
+  }
+
+  .krzyz {
+    color: var(--kolor-akcent);
+  }
+
+  .smierc {
+    margin: var(--odstep-1) 0 var(--odstep-3);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .szczegoly {
+    display: grid;
+    gap: var(--odstep-2);
+    margin: 0;
+  }
+
+  .szczegoly dt {
+    font-size: var(--tekst-drobny);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .szczegoly dd {
+    margin: 0;
+  }
+
+  .pusto {
+    margin: 0;
+  }
+
+  .dopisek {
+    max-width: 40rem;
+    margin-top: var(--odstep-5);
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

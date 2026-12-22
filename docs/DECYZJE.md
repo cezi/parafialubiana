@@ -282,7 +282,8 @@ osoba pierwszego kontaktu, zdjęcia w Kronice, autor zmian.
 1. **Wersja skrócona standardów** („Bezpieczni w naszej parafii”, `docs/ochrona-dzieci/standardy-wersja-skrocona.md`) — **zatwierdzona przez Proboszcza**; publikowana na stronie `/ochrona-dzieci-i-mlodziezy/` i jako PDF do gabloty.
 2. **Pełne standardy** — Proboszcz zgodził się na przygotowanie projektu do podpisu: `docs/ochrona-dzieci/standardy-ochrony-maloletnich-parafia-lubiana.md` (+ PDF, 15 stron z załącznikami 2–7). Publikacja na stronie po podpisaniu. Załącznik nr 7 (zgoda rodziców na udział i wizerunek) jest też wzorem dla E2-10.
 3. **Aktualizacja 2026-12-22:** Proboszcz **przyjął i podpisał pełne standardy** oraz **zaakceptował wzory zgody rodziców** (zał. 7; E2-10 zamknięte). Standardy, zgoda rodziców i deklaracja dla personelu (zał. 3) opublikowane jako PDF na `/ochrona-dzieci-i-mlodziezy/`. Następny przegląd standardów: grudzień 2028 (§ 27).
-4. **Pierwszy proboszcz: ks. kan. Bogdan Augustyniak** — imię jak na dotychczasowej stronie parafii (w ankiecie z 25.11 było „Bogusław”).
+4. **Nekrologi — liczenie 7 dni (E2-6):** nekrolog jest widoczny od dnia śmierci przez 7 dni, ale zawsze do dnia po pogrzebie (gdy pogrzeb jest później niż tydzień po śmierci). Znika przy nocnej przebudowie strony. Lista na `/nekrologi/`, karta „Zmarli parafianie” na Start tylko gdy są aktualne nekrologi.
+5. **Pierwszy proboszcz: ks. kan. Bogdan Augustyniak** — imię jak na dotychczasowej stronie parafii (w ankiecie z 25.11 było „Bogusław”).
 
 ---
 

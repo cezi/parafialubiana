@@ -2,6 +2,7 @@
 // „Dziś” liczy się przy budowaniu w strefie parafii; strona przebudowuje się co noc (deploy.yml).
 import { getCollection, getEntry } from 'astro:content';
 import { dodajDni, dzisiajLokalnie, godzinaLokalnie, poniedzialek } from './czas';
+import { aktualneNekrologi, type Nekrolog } from './nekrologi';
 import { nieznaneTematy, tematyZUstawien, type Temat, type Tydzien } from './tematy';
 
 function brak(plik: string): never {
@@ -80,6 +81,13 @@ export async function nadchodzaceMsze(chwila = new Date()): Promise<MszaZIntencj
 /** Wszystkie wydarzenia z panelu (z treścią i grafiką); adres szczegółów: /terminarz/<id>/. */
 export async function wydarzenia() {
   return (await getCollection('wydarzenia')).map((e) => ({ id: e.id, dane: e.data, opis: e.body }));
+}
+
+// ---------- Nekrologi (E2-6) ----------
+/** Nekrologi widoczne dziś (7 dni od śmierci, nie przed dniem po pogrzebie) — lib/nekrologi.ts. */
+export async function nekrologiAktualne(dzis = dzisiajLokalnie()): Promise<Nekrolog[]> {
+  const lista = (await getCollection('nekrologi')).map((e) => ({ id: e.id, ...e.data }));
+  return aktualneNekrologi(lista, dzis);
 }
 
 // ---------- Strony stałe, grupy, duszpasterze, cmentarz (E2-5) ----------

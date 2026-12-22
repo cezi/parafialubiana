@@ -16,7 +16,7 @@ Administratorem danych osobowych jest parafia pw. Świętego Maksymiliana Marii 
 ## Treści publikowane przez parafię
 
 - **Intencje mszalne** publikujemy za zgodą osoby zamawiającej, wyrażoną przy przyjmowaniu intencji. W intencjach za osoby żyjące podajemy tylko imię. Na stronie widoczne są intencje z bieżącego i następnego tygodnia.
-- **Nekrologi** publikujemy, chyba że rodzina sobie tego nie życzy; po 7 dniach znikają z listy.
+- **Nekrologi** publikujemy, chyba że rodzina sobie tego nie życzy; po 7 dniach znikają ze strony (nie wcześniej niż dzień po pogrzebie).
 - **Zdjęcia** z życia parafii publikujemy tylko wtedy, gdy nie ma na nich rozpoznawalnych dzieci, przedstawiają dużą grupę podczas wydarzenia albo parafia ma pisemną zgodę rodziców.
 - Treści strony są przechowywane w publicznym repozytorium kodu. Usunięcie wpisu ze strony nie usuwa go z historii zmian repozytorium — w razie potrzeby trwałego usunięcia danych prosimy o kontakt z parafią.
 
