@@ -159,6 +159,14 @@ test('ochrona dzieci: telefony pomocowe, osoba zaufana, dokument PDF', async ({ 
   }
 });
 
+test('nekrologi: strona działa z listą albo bez nekrologów', async ({ page }) => {
+  await page.goto('/nekrologi/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Nekrologi' })).toBeVisible();
+  const wpisy = page.locator('main article');
+  if ((await wpisy.count()) === 0) await expect(page.getByText('Obecnie nie ma nekrologów.')).toBeVisible();
+  else await expect(wpisy.first().getByText('Pogrzeb')).toBeVisible();
+});
+
 test('duszpasterstwo: wyróżniona grupa i lista grup', async ({ page }) => {
   await page.goto('/duszpasterstwo/');
   await expect(page.getByRole('heading', { level: 1, name: 'Duszpasterstwo i grupy' })).toBeVisible();
@@ -173,6 +181,7 @@ for (const adres of [
   '/duszpasterstwo/',
   '/duszpasterze/',
   '/historia-parafii/',
+  '/nekrologi/',
   '/cmentarz/',
   '/ochrona-dzieci-i-mlodziezy/',
   '/polityka-prywatnosci/',

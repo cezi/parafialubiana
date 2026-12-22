@@ -8,8 +8,17 @@ import TydzienOgloszen from '../components/TydzienOgloszen.astro';
 import Uklad from '../layouts/Uklad.astro';
 import { dodajDni, dzisiajLokalnie } from '../lib/czas';
 import { OCHRONA_DZIECI } from '../lib/nawigacja';
+import { opisTerminu } from '../lib/nekrologi';
 import { opisGodziny, terminyWPrzedziale } from '../lib/terminarz';
-import { daneParafii, godzinyMszy, nadchodzaceMsze, ogloszenia, tematy, wydarzenia } from '../lib/tresci';
+import {
+  daneParafii,
+  godzinyMszy,
+  nadchodzaceMsze,
+  nekrologiAktualne,
+  ogloszenia,
+  tematy,
+  wydarzenia,
+} from '../lib/tresci';
 
 const parafia = await daneParafii();
 const msze = await godzinyMszy();
@@ -18,6 +27,7 @@ const [najnowsze] = await ogloszenia();
 const listaTematow = await tematy();
 const dzis = dzisiajLokalnie();
 const wydarzeniaWkrotce = terminyWPrzedziale(await wydarzenia(), dzis, dodajDni(dzis, 60)).slice(0, 4);
+const zmarli = await nekrologiAktualne();
 const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', ');
 ---
 
@@ -68,6 +78,21 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
           </ul>
         </Karta>
       )}
+
+      {zmarli.length > 0 && (
+        <Karta tytul="Zmarli parafianie" link={{ etykieta: 'Nekrologi', href: '/nekrologi/' }}>
+          <ul class="zmarli">
+            {zmarli.map((n) => (
+              <li>
+                <a href={`/nekrologi/#${n.id}`} class="zmarli__nazwisko">
+                  † {n.imie_nazwisko}
+                </a>
+                <span class="zmarli__pogrzeb">Pogrzeb: {opisTerminu(n.pogrzeb)}</span>
+              </li>
+            ))}
+          </ul>
+        </Karta>
+      )}
     </div>
 
     <div class="kolumna">
@@ -96,7 +121,7 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
       <KontaktParafii />
 
       <Karta wariant="akcent" tytul={OCHRONA_DZIECI.etykieta}>
-        <p class="ochrona">Standardy, osoba pierwszego kontaktu i telefony zaufania.</p>
+        <p class="ochrona">Standardy, osoba zaufana i telefony zaufania.</p>
         <a href={OCHRONA_DZIECI.href} class="ochrona__link">
           Przejdź <span aria-hidden="true">→</span>
         </a>
@@ -128,6 +153,37 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
 </Uklad>
 
 <style>
+  .zmarli {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .zmarli li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .zmarli__nazwisko {
+    font-family: var(--font-szeryf);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--kolor-tekst);
+    text-decoration: none;
+  }
+
+  .zmarli__nazwisko:hover {
+    text-decoration: underline;
+  }
+
+  .zmarli__pogrzeb {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
   .siatka {
     display: grid;
     gap: var(--odstep-4);
