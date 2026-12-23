@@ -17,8 +17,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "ci": "npm run lint && npm run format:check && npm run check && npm run test && npm run build && npm run check:csp",
-    "check:csp": "node scripts/sprawdz-csp.mjs"
+    "ci": "npm run lint && npm run format:check && npm run check && npm run test && npm run build && npm run check:csp && npm run check:zdjecia",
+    "check:csp": "node scripts/sprawdz-csp.mjs",
+    "check:zdjecia": "node scripts/sprawdz-zdjecia.mjs"
   },
   "dependencies": {
     "@fontsource-variable/eb-garamond": "5.3.0",

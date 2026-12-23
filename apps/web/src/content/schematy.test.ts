@@ -143,9 +143,18 @@ describe('kronika (E2-9)', () => {
         tytul: 'Roraty',
         data: '2026-12-07',
         zdjecia: [{ plik: '/uploads/kronika/a.webp' }],
-        zgoda_na_zdjecia: 'duza-grupa',
+        zgoda_na_zdjecia: 'pisemne-zgody-rodzicow',
       }).success,
     ).toBe(true);
+    // § 13 standardów: brak wyjątku dla „dużej grupy”
+    expect(
+      K.safeParse({
+        tytul: 'Roraty',
+        data: '2026-12-07',
+        zdjecia: [{ plik: '/uploads/kronika/a.webp' }],
+        zgoda_na_zdjecia: 'duza-grupa',
+      }).success,
+    ).toBe(false);
     expect(K.safeParse({ tytul: 'Roraty', data: '2026-12-07' }).success).toBe(true);
   });
 });

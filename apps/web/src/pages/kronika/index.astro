@@ -1,0 +1,124 @@
+---
+// Kronika parafii (E2-9): lista wpisów, najnowsze najpierw; pierwsze zdjęcie jako miniatura.
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { formatujDate, lokalnyDoUTC } from '../../lib/czas';
+import { zajawka } from '../../lib/kronika';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { kronika } from '../../lib/tresci';
+
+const wpisy = await kronika();
+const data = (d: string) => formatujDate(lokalnyDoUTC(d, '12:00')).replace(/^[^,]+, /, '');
+---
+
+<Uklad
+  tytul="Kronika parafii"
+  opis="Z życia parafii św. Maksymiliana Marii Kolbego w Łubianie — wydarzenia, uroczystości, spotkania."
+>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>Kronika parafii</h1>
+
+  {wpisy.length > 0 ? (
+    <ul class="lista">
+      {wpisy.map((w) => {
+        const okladka = w.zdjecia[0];
+        return (
+          <li>
+            <a href={`/kronika/${w.id}/`} class="wpis">
+              {okladka && (
+                <img
+                  src={okladka.plik}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  {...(okladka.szer ? { width: okladka.szer, height: okladka.wys } : {})}
+                  class="wpis__zdjecie"
+                />
+              )}
+              <span class="wpis__tekst">
+                <span class="wpis__data">{data(w.data)}</span>
+                <span class="wpis__tytul">{w.tytul}</span>
+                {w.tresc && <span class="wpis__zajawka">{zajawka(w.tresc)}</span>}
+                {w.zdjecia.length > 0 && (
+                  <span class="wpis__zdjecia">
+                    {w.zdjecia.length}{' '}
+                    {w.zdjecia.length === 1 ? 'zdjęcie' : w.zdjecia.length < 5 ? 'zdjęcia' : 'zdjęć'}
+                  </span>
+                )}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  ) : (
+    <Karta>
+      <p class="pusto">Pierwsze wpisy pojawią się wkrótce.</p>
+    </Karta>
+  )}
+</Uklad>
+
+<style>
+  .lista {
+    display: grid;
+    gap: var(--odstep-4);
+    margin: var(--odstep-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .lista {
+      grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    }
+  }
+
+  .wpis {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--promien-karta);
+    background: var(--kolor-powierzchnia);
+    color: var(--kolor-tekst);
+    text-decoration: none;
+  }
+
+  .wpis:hover .wpis__tytul,
+  .wpis:focus-visible .wpis__tytul {
+    text-decoration: underline;
+  }
+
+  .wpis__zdjecie {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .wpis__tekst {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-1);
+    padding: var(--odstep-4);
+  }
+
+  .wpis__data,
+  .wpis__zdjecia {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .wpis__tytul {
+    font-family: var(--font-szeryf);
+    font-size: var(--tekst-h3);
+    font-weight: 500;
+    line-height: var(--wiersz-naglowek);
+  }
+
+  .pusto {
+    margin: 0;
+  }
+</style>

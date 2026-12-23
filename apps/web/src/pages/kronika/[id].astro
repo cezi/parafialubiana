@@ -1,0 +1,116 @@
+---
+// Wpis Kroniki (E2-9): treść i galeria zdjęć (pełny plik po kliknięciu); „Zgłoś zdjęcie do usunięcia”.
+import type { GetStaticPaths } from 'astro';
+import Kicker from '../../components/Kicker.astro';
+import PrzyciskiAkcji from '../../components/PrzyciskiAkcji.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { formatujDate, lokalnyDoUTC } from '../../lib/czas';
+import { linkZgloszenia, zajawka } from '../../lib/kronika';
+import { markdownBlok } from '../../lib/markdown';
+import { daneParafii, kronika } from '../../lib/tresci';
+
+export const getStaticPaths = (async () =>
+  (await kronika()).map((wpis) => ({ params: { id: wpis.id }, props: { wpis } }))) satisfies GetStaticPaths;
+
+type Wpis = Awaited<ReturnType<typeof kronika>>[number];
+interface Props {
+  wpis: Wpis;
+}
+
+const { wpis: w } = Astro.props;
+const p = await daneParafii();
+const adres = new URL(Astro.url.pathname, Astro.site).href;
+const opis = zajawka(w.tresc, 160) || `${w.tytul} — Kronika parafii w Łubianie.`;
+---
+
+<Uklad tytul={w.tytul} opis={opis} typ="article" {...(w.zdjecia[0] ? { obraz: w.zdjecia[0].plik } : {})}>
+  <Kicker href="/kronika/">Kronika parafii</Kicker>
+  <h1>{w.tytul}</h1>
+  <p class="data">
+    <time datetime={w.data}>{formatujDate(lokalnyDoUTC(w.data, '12:00'))}</time>
+  </p>
+
+  {w.tresc.trim() && <div class="tresc-wpisu" set:html={markdownBlok(w.tresc)} />}
+
+  {w.zdjecia.length > 0 && (
+    <section aria-label="Zdjęcia" class="galeria">
+      <ul>
+        {w.zdjecia.map((z, i) => (
+          <li>
+            <figure>
+              <a href={z.plik}>
+                <img
+                  src={z.plik}
+                  alt={z.opis ?? `Zdjęcie ${i + 1}: ${w.tytul}`}
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  {...(z.szer ? { width: z.szer, height: z.wys } : {})}
+                />
+              </a>
+              <figcaption>{`${i + 1}${z.opis ? `. ${z.opis}` : ''}`}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <p class="zgloszenie">
+        Jesteś na zdjęciu albo jest na nim Twoje dziecko i nie chcesz, żeby było opublikowane?{' '}
+        <a href={linkZgloszenia(p.email, w.tytul, adres)}>Zgłoś zdjęcie do usunięcia</a>, podając jego numer —
+        usuniemy je niezwłocznie.
+      </p>
+    </section>
+  )}
+
+  <PrzyciskiAkcji udostepnij={{ tytul: w.tytul }} />
+</Uklad>
+
+<style>
+  .data {
+    margin: 0 0 var(--odstep-4);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .tresc-wpisu {
+    max-width: 44rem;
+    font-size: var(--tekst-tresc);
+  }
+
+  .galeria ul {
+    display: grid;
+    gap: var(--odstep-3);
+    margin: var(--odstep-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .galeria ul {
+      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    }
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--promien-maly);
+  }
+
+  figcaption {
+    margin-top: var(--odstep-1);
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .zgloszenie {
+    max-width: 44rem;
+    margin: var(--odstep-4) 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

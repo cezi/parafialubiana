@@ -1,6 +1,8 @@
 // Dostęp do treści z panelu (kolekcje Astro) — jedno miejsce dla stron i komponentów.
 // „Dziś” liczy się przy budowaniu w strefie parafii; strona przebudowuje się co noc (deploy.yml).
+import { existsSync, readFileSync } from 'node:fs';
 import { getCollection, getEntry } from 'astro:content';
+import { infoWebp } from '../../scripts/zdjecia-kontrola.mjs';
 import { dodajDni, dzisiajLokalnie, godzinaLokalnie, poniedzialek } from './czas';
 import { aktualneNekrologi, type Nekrolog } from './nekrologi';
 import { nieznaneTematy, tematyZUstawien, type Temat, type Tydzien } from './tematy';
@@ -88,6 +90,37 @@ export async function wydarzenia() {
 export async function nekrologiAktualne(dzis = dzisiajLokalnie()): Promise<Nekrolog[]> {
   const lista = (await getCollection('nekrologi')).map((e) => ({ id: e.id, ...e.data }));
   return aktualneNekrologi(lista, dzis);
+}
+
+// ---------- Kronika (E2-9) ----------
+export interface ZdjecieKroniki {
+  plik: string;
+  opis?: string | undefined;
+  szer?: number | undefined; // z pliku (WebP) — atrybuty width/height bez „skakania” strony
+  wys?: number | undefined;
+}
+
+function wymiary(plik: string) {
+  const sciezka = `public${plik}`;
+  if (!existsSync(sciezka)) return {};
+  const info = infoWebp(readFileSync(sciezka));
+  return info ? { szer: info.szer, wys: info.wys } : {};
+}
+
+/** Wpisy Kroniki, najnowsze najpierw; adres: /kronika/<id>/. */
+export async function kronika() {
+  return (await getCollection('kronika'))
+    .map((e) => ({
+      id: e.id,
+      tytul: e.data.tytul,
+      data: e.data.data,
+      zdjecia: (e.data.zdjecia as { plik: string; opis?: string | undefined }[]).map((z): ZdjecieKroniki => ({
+        ...z,
+        ...wymiary(z.plik),
+      })),
+      tresc: e.body ?? '',
+    }))
+    .sort((a, b) => b.data.localeCompare(a.data) || a.tytul.localeCompare(b.tytul, 'pl'));
 }
 
 // ---------- Strony stałe, grupy, duszpasterze, cmentarz (E2-5) ----------

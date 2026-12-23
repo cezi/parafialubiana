@@ -49,6 +49,9 @@ jobs:
       - name: Zgodność z CSP
         run: npm run check:csp
 
+      - name: Zdjęcia Kroniki (WebP, ≤ 1600 px, bez EXIF/GPS)
+        run: npm run check:zdjecia
+
       - name: Wdrożenie (wrangler deploy)
         run: npx wrangler deploy
         env:

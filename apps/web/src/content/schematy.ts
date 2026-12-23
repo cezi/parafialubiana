@@ -180,7 +180,8 @@ export const nekrologi = z
       });
   });
 
-// ---------- Kronika (E2-9: potwierdzenie zgód przy zdjęciach) ----------
+// ---------- Kronika (E2-9: potwierdzenie zgód przy zdjęciach; Standardy ochrony małoletnich § 13) ----------
+// Rozpoznawalne dzieci tylko za pisemną zgodą rodziców — bez wyjątku dla „dużych grup” (surowiej niż Propozycja 2024).
 export const kronika = (obraz: z.ZodType = plik) =>
   z
     .object({
@@ -188,7 +189,9 @@ export const kronika = (obraz: z.ZodType = plik) =>
       data: data,
       zdjecia: z.array(z.object({ plik: obraz, opis: z.string().optional() })).default([]),
       zgoda_na_zdjecia: z
-        .enum(['brak-rozpoznawalnych-dzieci', 'duza-grupa', 'pisemne-zgody-rodzicow'])
+        .enum(['brak-rozpoznawalnych-dzieci', 'pisemne-zgody-rodzicow'], {
+          error: 'Wybierz: brak rozpoznawalnych dzieci albo pisemne zgody rodziców',
+        })
         .optional(),
     })
     .superRefine((k, ctx) => {
@@ -197,7 +200,7 @@ export const kronika = (obraz: z.ZodType = plik) =>
           code: 'custom',
           path: ['zgoda_na_zdjecia'],
           message:
-            'Wpis ze zdjęciami: potwierdź, że nie ma na nich rozpoznawalnych dzieci, to duża grupa albo parafia ma pisemne zgody rodziców',
+            'Wpis ze zdjęciami: potwierdź, że nie ma na nich rozpoznawalnych dzieci albo że parafia ma pisemne zgody rodziców',
         });
     });
 

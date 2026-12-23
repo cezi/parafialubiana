@@ -335,8 +335,10 @@ export const konfiguracja: CmsConfig = {
           required: false,
           options: [
             { label: 'Na zdjęciach nie ma rozpoznawalnych dzieci', value: 'brak-rozpoznawalnych-dzieci' },
-            { label: 'Duża grupa w miejscu publicznym', value: 'duza-grupa' },
-            { label: 'Parafia ma pisemne zgody rodziców', value: 'pisemne-zgody-rodzicow' },
+            {
+              label: 'Rozpoznawalne dzieci — parafia ma pisemne zgody rodziców (formularz z Ochrony dzieci)',
+              value: 'pisemne-zgody-rodzicow',
+            },
           ],
         },
         { name: 'body', label: 'Treść', widget: 'richtext', required: false, editor_components: [] },
