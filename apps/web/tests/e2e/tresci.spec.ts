@@ -167,6 +167,26 @@ test('nekrologi: strona działa z listą albo bez nekrologów', async ({ page })
   else await expect(wpisy.first().getByText('Pogrzeb')).toBeVisible();
 });
 
+test('kronika: lista i wpis z linkiem „Zgłoś zdjęcie do usunięcia”', async ({ page }) => {
+  await page.goto('/kronika/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Kronika parafii' })).toBeVisible();
+  const wpisy = page.locator('main a[href^="/kronika/"]');
+  if ((await wpisy.count()) === 0) {
+    await expect(page.getByText('Pierwsze wpisy pojawią się wkrótce.')).toBeVisible();
+    return;
+  }
+  await wpisy.first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const zdjecia = page.locator('main figure img');
+  if ((await zdjecia.count()) > 0) {
+    await expect(zdjecia.first()).toHaveAttribute('alt', /.+/);
+    await expect(page.getByRole('link', { name: 'Zgłoś zdjęcie do usunięcia' })).toHaveAttribute(
+      'href',
+      /^mailto:/,
+    );
+  }
+});
+
 test('duszpasterstwo: wyróżniona grupa i lista grup', async ({ page }) => {
   await page.goto('/duszpasterstwo/');
   await expect(page.getByRole('heading', { level: 1, name: 'Duszpasterstwo i grupy' })).toBeVisible();
@@ -182,6 +202,7 @@ for (const adres of [
   '/duszpasterze/',
   '/historia-parafii/',
   '/nekrologi/',
+  '/kronika/',
   '/cmentarz/',
   '/ochrona-dzieci-i-mlodziezy/',
   '/polityka-prywatnosci/',
