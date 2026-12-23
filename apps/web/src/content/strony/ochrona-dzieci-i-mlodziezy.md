@@ -22,7 +22,7 @@ Stojąc wobec faktu, że w Kościele niektórzy nasi Bracia i Siostry zamiast sp
 
 W przypadku zauważenia sygnałów krzywdzenia dziecka w środowisku kościelnym — poza obowiązkami wynikającymi z prawa państwowego — należy zwrócić się do osoby zaufanej w parafii lub powiadomić Delegata Biskupa Pelplińskiego ds. Ochrony Dzieci i Młodzieży.
 
-- **Osoba zaufana w naszej parafii:** p. Jolanta Nakielska, tel. [696 147 119](tel:+48696147119)
+- **Osoba zaufana w naszej parafii:** p. Jolanta Nakielska, tel. [606 147 119](tel:+48606147119)
 - **Delegaci Biskupa Pelplińskiego:** ks. kan. dr Adam Kałduński, tel. [576 877 977](tel:+48576877977), [delegat@diecezja-pelplin.pl](mailto:delegat@diecezja-pelplin.pl) · p. Dorota Kamrowska, tel. [576 120 220](tel:+48576120220), [delegatka@diecezja-pelplin.pl](mailto:delegatka@diecezja-pelplin.pl)
 
 Więcej informacji, w tym o pomocy duchowej dla osób skrzywdzonych: [diecezja-pelplin.pl/ochrona-dzieci-i-mlodziezy](https://diecezja-pelplin.pl/ochrona-dzieci-i-mlodziezy/).
@@ -54,7 +54,7 @@ Jesteś dla nas ważny i ważna. Każdy dorosły, który w parafii prowadzi spot
 ### Jeśli coś Cię niepokoi — powiedz
 
 - rodzicom albo innemu dorosłemu, któremu ufasz;
-- **osobie zaufanej w parafii: Jolanta Nakielska, tel. 696 147 119**;
+- **osobie zaufanej w parafii: Jolanta Nakielska, tel. 606 147 119**;
 - Księdzu Proboszczowi;
 - delegatom Biskupa ds. ochrony dzieci: **ks. Adam Kałduński, tel. 576 877 977** · **Dorota Kamrowska, tel. 576 120 220**;
 - **Telefon Zaufania dla Dzieci i Młodzieży: 116 111** — bezpłatnie, przez całą dobę;

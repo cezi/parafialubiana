@@ -64,7 +64,7 @@ Wszyscy zaangażowani w działalność Parafii:
 
 ### § 6. Osoba zaufana
 
-1. Proboszcz powołuje osobę zaufaną. Osobą zaufaną w Parafii jest **p. Jolanta Nakielska, tel. 696 147 119**.
+1. Proboszcz powołuje osobę zaufaną. Osobą zaufaną w Parafii jest **p. Jolanta Nakielska, tel. 606 147 119**.
 2. Do zadań osoby zaufanej należy:
    1. przyjmowanie zgłoszeń o krzywdzeniu małoletnich i o nieprzestrzeganiu standardów oraz niezwłoczne przekazywanie ich Proboszczowi, a gdy zgłoszenie dotyczy Proboszcza — delegatowi;
    2. udzielanie osobie zgłaszającej informacji o możliwych formach pomocy;
@@ -390,6 +390,7 @@ Zgodę mogę w każdej chwili wycofać, składając oświadczenie w kancelarii p
 
 <!--
 PRZYJĘTE I PODPISANE przez Proboszcza (potwierdzenie 2026-12-22; oryginał z podpisem w kancelarii). Projekt z 2026-12-18.
+KOREKTA 2026-12-23: telefon osoby zaufanej 606 147 119 (potwierdzony; w podpisanym oryginale omyłkowo 696 147 119 — do poprawienia na oryginale).
 Wzór zgody rodziców (zał. 7) zaakceptowany — zamyka E2-10.
 Źródła:
 - P = „Propozycja standardów ochrony dzieci w duszpasterstwie parafialnym dla diecezji pelplińskiej” (2024),

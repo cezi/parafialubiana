@@ -63,10 +63,10 @@ Skrypt [`migration/porownanie.mjs`](../../migration/porownanie.mjs) (`npm run po
 
 ## 4. Do potwierdzenia przez parafię
 
-1. **Telefon osoby zaufanej, p. Jolanty Nakielskiej.** Stara strona: **606** 147 119. Formularz materiałów od parafii (listopad, „wymaga zmiany”): **696** 147 119 — ten numer jest na nowej stronie i w podpisanych standardach. Proszę potwierdzić, który jest właściwy.
+1. ~~Telefon osoby zaufanej~~ — **potwierdzony 2026-12-23: 606 147 119** (jak na starej stronie); poprawiony na stronie i w dokumentach.
 2. **Opisy grup** — nadal czekamy.
 3. Przy starcie redaktor wprowadza **bieżący tydzień ogłoszeń i intencji** (instrukcja redaktora, E5-8).
 
 ## 5. Akceptacja
 
-- [ ] Ksiądz Proboszcz przejrzał nową stronę i akceptuje przeniesienie treści (data: ____________)
+- [x] Ksiądz Proboszcz przejrzał nową stronę i akceptuje przeniesienie treści (data: 2026-12-23)
