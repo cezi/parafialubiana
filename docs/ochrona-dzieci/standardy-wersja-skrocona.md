@@ -27,7 +27,7 @@ Jesteś dla nas ważny i ważna. Każdy dorosły, który w parafii prowadzi spot
 ## Jeśli coś Cię niepokoi — powiedz
 
 - rodzicom albo innemu dorosłemu, któremu ufasz;
-- **osobie zaufanej w parafii: Jolanta Nakielska, tel. 696 147 119**;
+- **osobie zaufanej w parafii: Jolanta Nakielska, tel. 606 147 119**;
 - Księdzu Proboszczowi;
 - delegatom Biskupa ds. ochrony dzieci: **ks. Adam Kałduński, tel. 576 877 977** · **Dorota Kamrowska, tel. 576 120 220**;
 - **Telefon Zaufania dla Dzieci i Młodzieży: 116 111** — bezpłatnie, przez całą dobę;
@@ -40,6 +40,7 @@ Wysłuchamy Cię i pomożemy.
 *Pełna wersja: „Standardy ochrony małoletnich w Parafii pw. św. Maksymiliana Marii Kolbego w Łubianie” — na stronie internetowej parafii i w kancelarii parafialnej.*
 
 <!--
+KOREKTA 2026-12-23: telefon osoby zaufanej 606 147 119 (wcześniej omyłkowo 696 — wydrukowane egzemplarze wymienić).
 ZATWIERDZONE przez Księdza Proboszcza 2026-12-18 (projekt przygotowany 2026-12-17, uzupełniony tego samego dnia
 o Propozycję standardów diecezji z 2024 r. — https://diecezja-pelplin.pl/ochrona-dzieci-i-mlodziezy/).
 Źródła każdej zasady: P = Propozycja standardów 2024 (Standard.punkt), W = Wytyczne 2020.
