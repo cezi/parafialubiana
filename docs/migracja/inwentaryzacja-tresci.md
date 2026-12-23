@@ -2,6 +2,7 @@
 
 **Stan:** 2026-11-25 · **Eksport:** [migration/wp/pages/](../../migration/wp/pages/) (Markdown, skrypt [migration/wp-export.mjs](../../migration/wp-export.mjs)), spis w [migration/wp/manifest.json](../../migration/wp/manifest.json)
 Pliki `intencje-mszalne.md`, `ogloszenia-parafialne.md` i `ochrona-dzieci-i-mlodziezy.md` zawierają dane osób (intencje, osoba kontaktowa) — są tylko lokalnie (`migration/.gitignore`), nie w publicznym repo; odtworzysz je poleceniem `npm run export-wp`.
+**Porównanie stron do akceptacji (E2-7):** [porownanie-stron.md](porownanie-stron.md)  
 **Powiązane:** [galeria-wp.md](galeria-wp.md) (galerie — nie publikujemy, D-10), [materialy-od-parafii.md](materialy-od-parafii.md)
 
 ## 1. Strony WordPress (10) — co, dokąd i jak
