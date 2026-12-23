@@ -38,7 +38,7 @@ const opis = zajawka(w.tresc, 160) || `${w.tytul} — Kronika parafii w Łubiani
         {w.zdjecia.map((z, i) => (
           <li>
             <figure>
-              <a href={z.plik}>
+              <a href={z.plik} data-lightbox data-podpis={`${i + 1}${z.opis ? `. ${z.opis}` : ''}`}>
                 <img
                   src={z.plik}
                   alt={z.opis ?? `Zdjęcie ${i + 1}: ${w.tytul}`}
@@ -60,8 +60,97 @@ const opis = zajawka(w.tresc, 160) || `${w.tytul} — Kronika parafii w Łubiani
     </section>
   )}
 
+  {w.zdjecia.length > 0 && (
+    <dialog class="lightbox" aria-label="Powiększone zdjęcie">
+      <figure class="lightbox__figura">
+        <img class="lightbox__obraz" alt="" />
+        <figcaption class="lightbox__podpis">
+          <span class="lightbox__licznik"></span> <span class="lightbox__opis"></span>
+        </figcaption>
+      </figure>
+      <button type="button" class="lightbox__przycisk lightbox__zamknij" aria-label="Zamknij">
+        <span aria-hidden="true">✕</span>
+      </button>
+      {w.zdjecia.length > 1 && (
+        <>
+          <button
+            type="button"
+            class="lightbox__przycisk lightbox__poprzednie"
+            aria-label="Poprzednie zdjęcie"
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button type="button" class="lightbox__przycisk lightbox__nastepne" aria-label="Następne zdjęcie">
+            <span aria-hidden="true">›</span>
+          </button>
+        </>
+      )}
+    </dialog>
+  )}
+
   <PrzyciskiAkcji udostepnij={{ tytul: w.tytul }} />
 </Uklad>
+
+<script>
+  // Lightbox galerii: <dialog> (Esc, fokus i tło obsługuje przeglądarka), strzałki, przesunięcie palcem.
+  // Bez JS link otwiera pełny plik zdjęcia.
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  const linki = [...document.querySelectorAll<HTMLAnchorElement>('.galeria a[data-lightbox]')];
+  const obraz = dialog?.querySelector<HTMLImageElement>('.lightbox__obraz');
+  const licznik = dialog?.querySelector<HTMLElement>('.lightbox__licznik');
+  const opis = dialog?.querySelector<HTMLElement>('.lightbox__opis');
+
+  if (dialog && obraz && licznik && opis && linki.length > 0) {
+    let biezacy = 0;
+
+    const pokaz = (i: number) => {
+      biezacy = (i + linki.length) % linki.length;
+      const link = linki[biezacy];
+      if (!link) return;
+      obraz.src = link.href;
+      obraz.alt = link.querySelector('img')?.alt ?? '';
+      const podpis = link.dataset['podpis'] ?? '';
+      licznik.textContent = linki.length > 1 ? `${biezacy + 1} / ${linki.length}` : '';
+      opis.textContent = podpis.replace(/^\d+\.?\s*/, '');
+    };
+
+    linki.forEach((link, i) => {
+      link.addEventListener('click', (e) => {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        pokaz(i);
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('.lightbox__zamknij')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('.lightbox__poprzednie')?.addEventListener('click', () => pokaz(biezacy - 1));
+    dialog.querySelector('.lightbox__nastepne')?.addEventListener('click', () => pokaz(biezacy + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (linki.length < 2) return;
+      if (e.key === 'ArrowLeft') pokaz(biezacy - 1);
+      if (e.key === 'ArrowRight') pokaz(biezacy + 1);
+    });
+
+    // Kliknięcie w ciemne tło (poza zdjęciem i przyciskami) zamyka.
+    dialog.addEventListener('click', (e) => {
+      const cel = e.target as HTMLElement;
+      if (cel === dialog || cel.classList.contains('lightbox__figura')) dialog.close();
+    });
+
+    let startX: number | null = null;
+    obraz.addEventListener('pointerdown', (e) => (startX = e.clientX));
+    obraz.addEventListener('pointerup', (e) => {
+      if (startX === null || linki.length < 2) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 50) pokaz(biezacy + (dx < 0 ? 1 : -1));
+    });
+
+    dialog.addEventListener('close', () => obraz.removeAttribute('src'));
+  }
+</script>
 
 <style>
   .data {
@@ -88,11 +177,11 @@ const opis = zajawka(w.tresc, 160) || `${w.tytul} — Kronika parafii w Łubiani
     }
   }
 
-  figure {
+  .galeria figure {
     margin: 0;
   }
 
-  figure img {
+  .galeria figure img {
     display: block;
     width: 100%;
     height: auto;
@@ -101,7 +190,7 @@ const opis = zajawka(w.tresc, 160) || `${w.tytul} — Kronika parafii w Łubiani
     border-radius: var(--promien-maly);
   }
 
-  figcaption {
+  .galeria figcaption {
     margin-top: var(--odstep-1);
     font-size: var(--tekst-drobny);
     color: var(--kolor-tekst-drugorzedny);
@@ -112,5 +201,126 @@ const opis = zajawka(w.tresc, 160) || `${w.tytul} — Kronika parafii w Łubiani
     margin: var(--odstep-4) 0;
     font-size: var(--tekst-drobny);
     color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .galeria a[data-lightbox] {
+    display: block;
+    border-radius: var(--promien-maly);
+    cursor: zoom-in;
+  }
+
+  .galeria a[data-lightbox] img {
+    transition: opacity 0.15s;
+  }
+
+  .galeria a[data-lightbox]:hover img {
+    opacity: 0.9;
+  }
+
+  :global(html:has(dialog.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  .lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #14100e;
+    color: #f6f2ea;
+  }
+
+  .lightbox::backdrop {
+    background: #14100e;
+  }
+
+  .lightbox__figura {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--odstep-2);
+    height: 100%;
+    margin: 0;
+    padding: var(--odstep-6) var(--odstep-2) var(--odstep-4);
+  }
+
+  .lightbox__obraz {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100% - 4rem);
+    object-fit: contain;
+    border-radius: 4px;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+
+  .lightbox__podpis {
+    max-width: 44rem;
+    background: #14100e; /* jawne tło — axe nie uwzględnia ::backdrop */
+    font-size: var(--tekst-drobny);
+    text-align: center;
+  }
+
+  .lightbox__licznik {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .lightbox__przycisk {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--cel-dotyku);
+    height: var(--cel-dotyku);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(20 16 14 / 60%);
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .lightbox__przycisk:hover {
+    background: rgb(20 16 14 / 85%);
+  }
+
+  .lightbox__zamknij {
+    top: var(--odstep-2);
+    right: var(--odstep-2);
+    font-size: 1.15rem;
+  }
+
+  .lightbox__poprzednie,
+  .lightbox__nastepne {
+    top: 50%;
+    font-size: 2rem;
+    translate: 0 -50%;
+  }
+
+  .lightbox__poprzednie {
+    left: var(--odstep-2);
+  }
+
+  .lightbox__nastepne {
+    right: var(--odstep-2);
+  }
+
+  @media (max-width: 40rem) {
+    .lightbox__figura {
+      padding-bottom: calc(var(--cel-dotyku) + var(--odstep-4));
+    }
+
+    .lightbox__poprzednie,
+    .lightbox__nastepne {
+      top: auto;
+      bottom: var(--odstep-2);
+      translate: none;
+    }
   }
 </style>
