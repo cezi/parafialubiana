@@ -184,6 +184,13 @@ test('kronika: lista i wpis z linkiem „Zgłoś zdjęcie do usunięcia”', asy
       'href',
       /^mailto:/,
     );
+    // Lightbox: kliknięcie miniatury otwiera powiększenie, Esc zamyka.
+    await page.locator('main figure a').first().click();
+    const lightbox = page.getByRole('dialog', { name: 'Powiększone zdjęcie' });
+    await expect(lightbox).toBeVisible();
+    await expect(lightbox.locator('img')).toHaveAttribute('src', /\/uploads\/kronika\//);
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toBeHidden();
   }
 });
 
