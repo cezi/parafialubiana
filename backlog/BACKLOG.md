@@ -54,7 +54,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E2-2 | Konfiguracja Sveltia CMS | cms | done | #28 |
 | E2-3 | Widoki: Start, Ogłoszenia, Intencje, Msze i nabożeństwa | frontend | done | #29 |
 | E2-4 | Terminarz (lista, miesiąc, ICS, cykliczność) | frontend | done | #30 |
-| E2-5 | Strony parafii (kancelaria, Duszpasterze, grupy, historia, cmentarz, biuletyn, ochrona dzieci, RODO) | frontend, cms | todo | #31 |
+| E2-5 | Strony parafii (kancelaria, Duszpasterze, grupy, historia, cmentarz, biuletyn, ochrona dzieci, RODO) | frontend, cms | done | #31 |
 | E2-6 | Nekrologi | frontend, cms | done | #32 |
 | E2-7 | Migracja treści z WordPress (bez galerii) | migracja | done | #33 |
 | E2-8 | SEO | frontend | done | #34 |
@@ -98,6 +98,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E5-7 | Monitoring i backup D1 | infra | todo | #54 |
 | E5-8 | Konto GitHub redaktora (MFA), szkolenie i instrukcja redaktora | cms | todo | #55 |
 | E5-9 | Odbiór + przeniesienie kont na parafię | infra | todo | #56 |
+| E5-10 | Treści od parafii: opisy grup (Proboszcz), pierwszy numer biuletynu „Lubiano” | cms, migracja | todo | |
 
 ## Faza 2 (osobna wycena)
 

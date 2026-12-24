@@ -182,6 +182,7 @@ Szacunek pracy: ~23–28 dni roboczych łącznie z testami i szkoleniem; bufor n
 | E5-6 | Migracja domeny: dostęp do panelu webd.pl i rejestratora, spis rekordów DNS webd.pl (w tym MX/SPF!), przeniesienie NS do Cloudflare, `_redirects` starych URL-i, okres równoległy; przed odbiorem zdecydować o `preview_urls` (podgląd przykładów Kroniki `kronika-przyklady-…workers.dev` pozostawiony 2026-12-23 decyzją wykonawcy) | stare linki → 301, poczta działa |
 | E5-7 | Monitoring: Cloudflare Analytics (bez cookies), alert e-mail przy błędach crona/kampanii; backup D1 | runbook „co zrobić, gdy…” |
 | E5-8 | Redaktor: Ksiądz Proboszcz (plubiana@diecezja-pelplin.pl) — konto GitHub z MFA i dodanie do repo (rola *write*), szkolenie redaktora (1–1,5 h) + **instrukcja redaktora** z zrzutami ekranu (dodaj ogłoszenia, intencje, wydarzenie z przypomnieniem, biuletyn); zasady redakcyjne D-16 (intencje za żyjących — tylko imię); link do wzoru zgody rodziców (E2-10, `/uploads/dokumenty/zgoda-rodzicow-udzial-w-zajeciach-i-wizerunek.pdf`) — zdjęcia rozpoznawalnych dzieci w Kronice tylko z podpisaną zgodą | redaktor samodzielnie publikuje tydzień |
+| E5-10 | Treści od parafii (przeniesione z E2-5 po zamknięciu Etapu 2, 2026-12-24): opisy grup od Proboszcza; pierwszy numer biuletynu „Lubiano” (PDF) — dział biuletynu i karta na Start pojawią się automatycznie | opisy grup na stronie Duszpasterstwo; biuletyn widoczny |
 | E5-9 | Odbiór: protokół, przekazanie dostępów, start gwarancji 12 mies. | protokół podpisany |
 
 ### Faza 2 (po odbiorze, osobna wycena)
