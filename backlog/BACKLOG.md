@@ -98,7 +98,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E5-7 | Monitoring i backup D1 | infra | todo | #54 |
 | E5-8 | Konto GitHub redaktora (MFA), szkolenie i instrukcja redaktora | cms | todo | #55 |
 | E5-9 | Odbiór + przeniesienie kont na parafię | infra | todo | #56 |
-| E5-10 | Treści od parafii: opisy grup (Proboszcz), pierwszy numer biuletynu „Lubiano” | cms, migracja | todo | |
+| E5-10 | Treści od parafii: opisy grup (Proboszcz), pierwszy numer biuletynu „Lubiano” | cms, migracja | todo | #104 |
 
 ## Faza 2 (osobna wycena)
 
