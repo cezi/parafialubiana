@@ -182,3 +182,32 @@ describe('ustawienia', () => {
     ]);
   });
 });
+
+describe('puste pola z panelu', () => {
+  it("wyczyszczone pole opcjonalne ('' albo null) = brak wartości", () => {
+    const g = s.grupy.parse({ nazwa: 'Marianki', spotkania: '', opiekun: '  ', kontakt: null });
+    expect(g.spotkania).toBeUndefined();
+    expect(g.opiekun).toBeUndefined();
+    expect(g.kontakt).toBeUndefined();
+  });
+
+  it('zdjęcie Kroniki bez opisu — opis undefined (alt z numeru i tytułu)', () => {
+    const k = s.kronika().parse({
+      tytul: 'Roraty',
+      data: '2026-12-20',
+      zdjecia: [{ plik: '/uploads/kronika/a.webp', opis: '' }],
+      zgoda_na_zdjecia: 'brak-rozpoznawalnych-dzieci',
+    });
+    expect(k.zdjecia[0]?.opis).toBeUndefined();
+  });
+
+  it('pusta zgoda przy zdjęciach nadal blokuje publikację', () => {
+    const w = s.kronika().safeParse({
+      tytul: 'Roraty',
+      data: '2026-12-20',
+      zdjecia: [{ plik: '/uploads/kronika/a.webp' }],
+      zgoda_na_zdjecia: '',
+    });
+    expect(w.success).toBe(false);
+  });
+});

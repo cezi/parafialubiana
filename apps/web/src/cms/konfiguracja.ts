@@ -324,7 +324,14 @@ export const konfiguracja: CmsConfig = {
           widget: 'list',
           required: false,
           fields: [
-            { name: 'plik', label: 'Zdjęcie', widget: 'image' },
+            {
+              name: 'plik',
+              label: 'Zdjęcie',
+              widget: 'image',
+              // Także na polu — żeby zdjęcie nie trafiło do ogólnego /uploads/ (kontrola CI: scripts/sprawdz-zdjecia.mjs).
+              media_folder: '/apps/web/public/uploads/kronika',
+              public_folder: '/uploads/kronika',
+            },
             tekst('opis', 'Opis (dla osób niewidomych)', false),
           ],
         },
