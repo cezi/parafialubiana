@@ -188,7 +188,7 @@ test('kronika: lista i wpis z linkiem „Zgłoś zdjęcie do usunięcia”', asy
     await page.locator('main figure a').first().click();
     const lightbox = page.getByRole('dialog', { name: 'Powiększone zdjęcie' });
     await expect(lightbox).toBeVisible();
-    await expect(lightbox.locator('img')).toHaveAttribute('src', /\/uploads\/kronika\//);
+    await expect(lightbox.locator('img')).toHaveAttribute('src', /\/uploads\/.+\.webp$/);
     await page.keyboard.press('Escape');
     await expect(lightbox).toBeHidden();
   }

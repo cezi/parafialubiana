@@ -41,7 +41,7 @@ const opis = zajawka(w.tresc, 160) || `${w.tytul} — Kronika parafii w Łubiani
               <a href={z.plik} data-lightbox data-podpis={`${i + 1}${z.opis ? `. ${z.opis}` : ''}`}>
                 <img
                   src={z.plik}
-                  alt={z.opis ?? `Zdjęcie ${i + 1}: ${w.tytul}`}
+                  alt={z.opis || `Zdjęcie ${i + 1}: ${w.tytul}`}
                   loading={i < 2 ? 'eager' : 'lazy'}
                   decoding="async"
                   {...(z.szer ? { width: z.szer, height: z.wys } : {})}

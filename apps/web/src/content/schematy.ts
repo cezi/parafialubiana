@@ -37,6 +37,10 @@ export const plik = z
   .string({ error: 'Brak pliku' })
   .startsWith('/uploads/', 'Plik musi pochodzić z biblioteki mediów panelu (/uploads/…)');
 
+/** Pole opcjonalne. Panel zapisuje wyczyszczone pole jako '' (albo null) — traktujemy to jak brak wartości. */
+export const opcjonalne = <T extends z.ZodType>(schemat: T) =>
+  z.preprocess((v) => (v === null || (typeof v === 'string' && v.trim() === '') ? undefined : v), schemat.optional());
+
 const tekst = (pole: string) =>
   z
     .string({ error: `Brak pola „${pole}”` })
@@ -68,14 +72,14 @@ export const intencje = z
       .array(
         z.object({
           data: data,
-          swieto: z.string().optional(),
+          swieto: opcjonalne(z.string()),
           msze: z
             .array(
               z.object({
                 godzina: godzina,
-                miejsce: z.string().optional(),
+                miejsce: opcjonalne(z.string()),
                 intencje: z.array(tekst('Intencja')).min(1, 'Msza bez intencji — wpisz np. „Za parafian”'),
-                uwaga: z.string().optional(),
+                uwaga: opcjonalne(z.string()),
               }),
             )
             .min(1, 'Dzień bez Mszy — usuń go albo dodaj Mszę'),
@@ -109,15 +113,15 @@ export const wydarzenia = (obraz: z.ZodType = plik) =>
     .object({
       tytul: tekst('Tytuł'),
       data: data,
-      godzina: godzina.optional(), // brak = całodniowe
-      koniec_data: data.optional(),
-      koniec_godzina: godzina.optional(),
-      miejsce: z.string().optional(),
-      grafika: obraz.optional(),
+      godzina: opcjonalne(godzina), // brak = całodniowe
+      koniec_data: opcjonalne(data),
+      koniec_godzina: opcjonalne(godzina),
+      miejsce: opcjonalne(z.string()),
+      grafika: opcjonalne(obraz),
       status: z.enum(['planowane', 'odwolane']).default('planowane'),
       // co-miesiac = ten sam dzień tygodnia w miesiącu, np. II niedziela
       cyklicznosc: z.enum(['brak', 'co-tydzien', 'co-miesiac']).default('brak'),
-      cyklicznosc_do: data.optional(),
+      cyklicznosc_do: opcjonalne(data),
       odwolane_terminy: z.array(data).optional(), // pojedyncze odwołane powtórzenia (np. jedna niedziela)
       przypomnienie: z.enum(['brak', 'dzien-wczesniej', 'w-dniu']).default('brak'), // push (D-08)
     })
@@ -160,15 +164,15 @@ export const wydarzenia = (obraz: z.ZodType = plik) =>
     });
 
 // ---------- Nekrologi (zasady parafii z 25.11) ----------
-const termin = z.object({ data: data, godzina: godzina, miejsce: z.string().optional() });
+const termin = z.object({ data: data, godzina: godzina, miejsce: opcjonalne(z.string()) });
 export const nekrologi = z
   .object({
     imie_nazwisko: tekst('Imię i nazwisko'),
-    wiek: z.number().int().min(0).max(130).optional(),
+    wiek: opcjonalne(z.number().int().min(0).max(130)),
     data_smierci: data,
     pogrzeb: termin.extend({ miejsce: tekst('Miejsce pogrzebu') }),
-    rozaniec: termin.optional(),
-    miejsce_pochowku: z.string().optional(),
+    rozaniec: opcjonalne(termin),
+    miejsce_pochowku: opcjonalne(z.string()),
     powiadomienie: z.boolean().default(false), // decyzja przy każdym nekrologu
   })
   .superRefine((n, ctx) => {
@@ -187,12 +191,12 @@ export const kronika = (obraz: z.ZodType = plik) =>
     .object({
       tytul: tekst('Tytuł'),
       data: data,
-      zdjecia: z.array(z.object({ plik: obraz, opis: z.string().optional() })).default([]),
-      zgoda_na_zdjecia: z
-        .enum(['brak-rozpoznawalnych-dzieci', 'pisemne-zgody-rodzicow'], {
+      zdjecia: z.array(z.object({ plik: obraz, opis: opcjonalne(z.string()) })).default([]),
+      zgoda_na_zdjecia: opcjonalne(
+        z.enum(['brak-rozpoznawalnych-dzieci', 'pisemne-zgody-rodzicow'], {
           error: 'Wybierz: brak rozpoznawalnych dzieci albo pisemne zgody rodziców',
-        })
-        .optional(),
+        }),
+      ),
     })
     .superRefine((k, ctx) => {
       if (k.zdjecia.length > 0 && !k.zgoda_na_zdjecia)
@@ -210,7 +214,7 @@ export const biuletyn = (obraz: z.ZodType = plik) =>
     numer: tekst('Numer'),
     data: data,
     pdf: plik.refine((p) => p.toLowerCase().endsWith('.pdf'), 'Biuletyn musi być plikiem PDF'),
-    okladka: obraz.optional(),
+    okladka: opcjonalne(obraz),
     spis_tresci: z.array(z.string()).default([]),
   });
 
@@ -218,15 +222,15 @@ export const biuletyn = (obraz: z.ZodType = plik) =>
 export const grupy = z.object({
   nazwa: tekst('Nazwa'),
   kolejnosc: z.number().int().default(100),
-  spotkania: z.string().optional(),
-  opiekun: z.string().optional(),
-  kontakt: z.string().optional(),
+  spotkania: opcjonalne(z.string()),
+  opiekun: opcjonalne(z.string()),
+  kontakt: opcjonalne(z.string()),
   aktywna: z.boolean().default(true),
 });
 
 export const strony = z.object({
   tytul: tekst('Tytuł'),
-  opis: z.string().optional(),
+  opis: opcjonalne(z.string()),
   dokumenty: z.array(z.object({ nazwa: tekst('Nazwa dokumentu'), plik: plik })).default([]),
 });
 
@@ -248,18 +252,15 @@ export const ustawieniaParafia = z.object({
   kancelaria: tekst('Godziny kancelarii'),
   bank: tekst('Bank'),
   konto_pln: z.string().regex(/^\d{2}( \d{4}){6}$/, 'Numer konta: 26 cyfr w grupach, np. 31 1160 2202 …'),
-  konto_eur: z
-    .string()
-    .regex(/^\d{2}( \d{4}){6}$/, 'Numer konta: 26 cyfr w grupach')
-    .optional(),
-  dopisek_przelewu: z.string().optional(),
-  wplaty_online: z.url('Adres strony wpłat online').optional(),
+  konto_eur: opcjonalne(z.string().regex(/^\d{2}( \d{4}){6}$/, 'Numer konta: 26 cyfr w grupach')),
+  dopisek_przelewu: opcjonalne(z.string()),
+  wplaty_online: opcjonalne(z.url('Adres strony wpłat online')),
 });
 
 export const ustawieniaMsze = z.object({
   niedziele: z.array(godzina).min(1, 'Podaj godziny Mszy w niedziele'),
   dni_powszednie: z.array(godzina).min(1, 'Podaj godziny Mszy w dni powszednie'),
-  uwagi: z.string().optional(),
+  uwagi: opcjonalne(z.string()),
 });
 
 export const ustawieniaTematy = z
@@ -293,10 +294,7 @@ export const ustawieniaDuszpasterze = z.object({
     z.object({
       imie_nazwisko: tekst('Imię i nazwisko'),
       od: z.string().regex(/^\d{4}$/, 'Rok, np. 1983'),
-      do: z
-        .string()
-        .regex(/^\d{4}$/, 'Rok, np. 2008')
-        .optional(),
+      do: opcjonalne(z.string().regex(/^\d{4}$/, 'Rok, np. 2008')),
     }),
   ),
 });
@@ -307,7 +305,7 @@ export const ustawieniaNabozenstwa = z.object({
       z.object({
         tytul: tekst('Tytuł sekcji'),
         pozycje: z
-          .array(z.object({ nazwa: tekst('Nazwa'), kiedy: tekst('Kiedy'), opis: z.string().optional() }))
+          .array(z.object({ nazwa: tekst('Nazwa'), kiedy: tekst('Kiedy'), opis: opcjonalne(z.string()) }))
           .min(1, 'Sekcja bez pozycji'),
       }),
     )
@@ -315,6 +313,6 @@ export const ustawieniaNabozenstwa = z.object({
 });
 
 export const ustawieniaCmentarz = z.object({
-  wyszukiwarka_grobow: z.url('Adres wyszukiwarki grobów').optional(),
-  informacje: z.string().optional(),
+  wyszukiwarka_grobow: opcjonalne(z.url('Adres wyszukiwarki grobów')),
+  informacje: opcjonalne(z.string()),
 });
