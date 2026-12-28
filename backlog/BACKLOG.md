@@ -70,7 +70,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E3-2 | Service worker i offline | pwa | todo | #37 |
 | E3-3 | Baner instalacji + instrukcja iOS | pwa | todo | #38 |
 | E3-4 | Aktualizacje service workera | pwa | todo | #39 |
-| E3-5 | Sveltia CMS 5.22.0 (zaktualizowana 2026-12-28, PR #105; panel ładuje się, konfiguracja OK) — sprawdzić po zalogowaniu: wgranie zdjęcia (WebP ≤ 1600 px), zapis wpisu; alerty domutils #8–#13 odrzucone jako tolerable risk | cms | todo | #103 |
+| E3-5 | Sveltia CMS 5.22.0 (zaktualizowana 2026-12-28, PR #105; panel ładuje się, konfiguracja OK) — 2026-12-28 wpis z panelu: zapis i WebP OK; zdjęcie trafiło do /uploads/ (poprawka #107) — ponowić test: zdjęcie ma trafić do /uploads/kronika/; alerty domutils #8–#13 odrzucone jako tolerable risk | cms | todo | #103 |
 
 ## Etap 4 — Web Push
 
