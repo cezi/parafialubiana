@@ -47,7 +47,7 @@ export const DZIAL_PARAFIA: Pozycja[] = [
   {
     etykieta: 'Duszpasterstwo i grupy',
     href: '/duszpasterstwo/',
-    opis: '„Otwarte drzwi”, Żywy Różaniec, ministranci…',
+    opis: '„Otwarte Drzwi”, Żywy Różaniec, ministranci…',
   },
   { etykieta: 'Duszpasterze', href: '/duszpasterze/', opis: 'Proboszcz i proboszczowie parafii' },
   {

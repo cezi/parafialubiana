@@ -1,7 +1,7 @@
 ---
-nazwa: Grupa integracyjna „Otwarte drzwi”
+nazwa: Duszpasterstwo Osób z Niepełnosprawnościami „Otwarte Drzwi”
 kolejnosc: 5
-spotkania: Msza święta z udziałem osób z niepełnosprawnościami i ich rodzin w każdą II niedzielę miesiąca o 13:45.
+spotkania: Msza Święta dla osób z niepełnosprawnościami, ich rodzin i przyjaciół — w każdą II niedzielę miesiąca o 13:45.
 ---
 
-Duszpasterstwo osób z niepełnosprawnościami.
+Działa od września 2026 r. w ramach Diecezjalnego Duszpasterstwa Osób z Niepełnosprawnościami.
