@@ -44,6 +44,11 @@ const obrazUrl = new URL(obraz, Astro.site).href;
     <meta name="description" content={opis} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#efe8db" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Parafia Łubiana" />
     <link rel="canonical" href={kanoniczny} />
     <title>{pelnyTytul}</title>
     <meta property="og:type" content={typ} />
