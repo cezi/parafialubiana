@@ -7,6 +7,7 @@
 // public/ikony/ikona-maskable-{192,512}.png            — manifest, purpose „maskable” (Android przycina do koła/kształtu;
 //                                                        rysunek mieści się w bezpiecznej strefie: koło 80% szerokości)
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const BORDO = '#8c3439';
@@ -57,7 +58,7 @@ const katalog = new URL('../public/ikony/', import.meta.url);
 mkdirSync(katalog, { recursive: true });
 const zapisz = (sciezka, dane) => {
   writeFileSync(new URL(sciezka, import.meta.url), dane);
-  console.log(`zapisano ${sciezka.replace('../', '')}`);
+  console.log(`zapisano ${fileURLToPath(new URL(sciezka, import.meta.url))}`);
 };
 
 zapisz('../public/favicon.svg', zwykla);
