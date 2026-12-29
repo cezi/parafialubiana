@@ -1,0 +1,54 @@
+name: Automat biuletynu (PDF i okładka)
+
+# Po zapisaniu numeru w panelu (commit na main): zmniejsza zdjęcia w PDF-ie do jakości ekranowej
+# i robi okładkę z 1. strony PDF (apps/web/scripts/biuletyn-automat.py). Wynik zapisuje do repo
+# i uruchamia CI → wdrożenie (commit z GITHUB_TOKEN sam CI nie uruchamia).
+# Skrypt pomija to, co już zrobione, więc ponowne uruchomienie niczego nie psuje.
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/web/public/uploads/biuletyn/**.pdf
+      - apps/web/src/content/biuletyn/**
+      - apps/web/scripts/biuletyn-automat.py
+  workflow_dispatch:
+
+permissions:
+  contents: write # zapis odchudzonego PDF-a i okładki
+  actions: write # uruchomienie CI po zapisie
+
+concurrency:
+  group: biuletyn-automat
+  cancel-in-progress: false
+
+jobs:
+  odchudzenie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalacja PyMuPDF i Pillow
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pymupdf==2.3 pillow==12.3.0
+
+      - name: Odchudzenie PDF i okładki
+        working-directory: apps/web
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/biuletyn-automat.py'
+
+      - name: Zapis i uruchomienie CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "Nic do zrobienia."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/public/uploads/biuletyn apps/web/src/content/biuletyn
+          git commit -m "Treść: biuletyn — odchudzony PDF / okładka (automat)"
+          git pull --rebase
+          git push
+          gh workflow run ci.yml --ref main

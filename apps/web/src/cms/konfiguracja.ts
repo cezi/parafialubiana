@@ -374,7 +374,7 @@ export const konfiguracja: CmsConfig = {
           name: 'pdf',
           label: 'Plik PDF',
           widget: 'file',
-          hint: 'Wersja internetowa (zdjęcia dzieci rozmyte). Po zapisie automat zmniejszy plik.',
+          hint: 'Wersja internetowa (zdjęcia dzieci rozmyte). Po zapisie automat zmniejszy plik i zrobi okładkę z 1. strony (ok. 2–3 min).',
           // Unikalna nazwa: nowy plik nie nadpisze starego numeru, a przeglądarki nie pokażą starej wersji z pamięci.
           media_libraries: {
             default: {
@@ -385,15 +385,7 @@ export const konfiguracja: CmsConfig = {
             },
           },
         },
-        {
-          name: 'okladka',
-          label: 'Okładka (opcjonalnie)',
-          widget: 'image',
-          required: false,
-          media_libraries: {
-            default: { config: { filename_template: 'lubiano-nr-{{fields.numer}}-okladka-{{uuid_short}}' } },
-          },
-        },
+        // Okładki nie ma w panelu — robi ją automat z 1. strony PDF (scripts/biuletyn-automat.py).
         {
           name: 'spis_tresci',
           label: 'W numerze',
