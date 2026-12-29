@@ -40,7 +40,7 @@ export const MENU_GLOWNE: Pozycja[] = [
   PARAFIA_HUB,
 ];
 
-/** Podstrony działu „Parafia” (strona /parafia/). Biuletyn — dopiero po wgraniu pierwszego numeru (E2-5). */
+/** Podstrony działu „Parafia” (strona /parafia/). */
 export const DZIAL_PARAFIA: Pozycja[] = [
   { ...KANCELARIA, opis: 'Godziny, telefony, adres, konto parafii' },
   { ...NABOZENSTWA, opis: 'Porządek Mszy, nabożeństwa, sakramenty' },
@@ -56,6 +56,7 @@ export const DZIAL_PARAFIA: Pozycja[] = [
     opis: 'Od domowej kaplicy do konsekracji kościoła',
   },
   { etykieta: 'Kronika parafii', href: '/kronika/', opis: 'Z życia parafii' },
+  { etykieta: 'Biuletyn „Lubianô”', href: '/biuletyn/', opis: 'Parafialne pismo — numery do pobrania' },
   { etykieta: 'Nekrologi', href: '/nekrologi/', opis: 'Zmarli parafianie, terminy pogrzebów' },
   { etykieta: 'Nasz Cmentarz', href: '/cmentarz/', opis: 'Wyszukiwarka grobów, regulamin' },
   { ...OCHRONA_DZIECI, opis: 'Osoba zaufana, telefony zaufania, dokumenty' },

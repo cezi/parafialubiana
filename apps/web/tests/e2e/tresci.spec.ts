@@ -194,6 +194,23 @@ test('kronika: lista i wpis z linkiem „Zgłoś zdjęcie do usunięcia”', asy
   }
 });
 
+test('biuletyn: numery z PDF (lub pusty stan); karta na stronie głównej', async ({ page, request }) => {
+  await page.goto('/biuletyn/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Biuletyn „Lubianô”' })).toBeVisible();
+  const pdf = page.getByRole('link', { name: /Otwórz PDF/ });
+  if ((await pdf.count()) === 0) {
+    await expect(page.getByText('Pierwszy numer pojawi się wkrótce.')).toBeVisible();
+    return;
+  }
+  const adres = await pdf.getAttribute('href');
+  expect(adres).toMatch(/^\/uploads\/biuletyn\/.+\.pdf$/);
+  const odp = await request.get(adres!);
+  expect(odp.status()).toBe(200);
+  expect(odp.headers()['content-type']).toContain('application/pdf');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Biuletyn „Lubianô”' })).toBeVisible();
+});
+
 test('duszpasterstwo: wyróżniona grupa i lista grup', async ({ page }) => {
   await page.goto('/duszpasterstwo/');
   await expect(page.getByRole('heading', { level: 1, name: 'Duszpasterstwo i grupy' })).toBeVisible();
@@ -210,6 +227,7 @@ for (const adres of [
   '/historia-parafii/',
   '/nekrologi/',
   '/kronika/',
+  '/biuletyn/',
   '/cmentarz/',
   '/ochrona-dzieci-i-mlodziezy/',
   '/polityka-prywatnosci/',

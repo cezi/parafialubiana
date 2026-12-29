@@ -208,7 +208,7 @@ export const kronika = (obraz: z.ZodType = plik) =>
         });
     });
 
-// ---------- Biuletyn „Lubiano” ----------
+// ---------- Biuletyn „Lubianô” ----------
 export const biuletyn = (obraz: z.ZodType = plik) =>
   z.object({
     numer: tekst('Numer'),

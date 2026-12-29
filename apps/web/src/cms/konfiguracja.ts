@@ -355,7 +355,7 @@ export const konfiguracja: CmsConfig = {
     // ---------- Biuletyn ----------
     {
       name: 'biuletyn',
-      label: 'Biuletyn „Lubiano”',
+      label: 'Biuletyn „Lubianô”',
       label_singular: 'Numer biuletynu',
       folder: `${TRESC}/biuletyn`,
       extension: 'yml',
