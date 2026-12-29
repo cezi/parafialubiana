@@ -204,6 +204,8 @@ test('biuletyn: numery z PDF (lub pusty stan); karta na stronie głównej', asyn
   }
   const adres = await pdf.getAttribute('href');
   expect(adres).toMatch(/^\/uploads\/biuletyn\/.+\.pdf$/);
+  // Nowa karta: w zainstalowanej aplikacji (PWA) nie ma „wstecz”, a z nowej karty da się wrócić.
+  await expect(pdf).toHaveAttribute('target', '_blank');
   const odp = await request.get(adres!);
   expect(odp.status()).toBe(200);
   expect(odp.headers()['content-type']).toContain('application/pdf');

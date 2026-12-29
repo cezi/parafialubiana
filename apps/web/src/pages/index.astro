@@ -132,7 +132,7 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
 
       {biuletyn && (
         <Karta tytul="Biuletyn „Lubianô”" link={{ etykieta: 'Wszystkie numery', href: '/biuletyn/' }}>
-          <a href={biuletyn.pdf} class="biuletyn">
+          <a href={biuletyn.pdf} class="biuletyn" target="_blank" rel="noopener">
             {biuletyn.okladka && (
               <img
                 src={biuletyn.okladka}
@@ -147,6 +147,7 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
               <span class="biuletyn__numer">Nr {biuletyn.numer}</span>
               <span class="biuletyn__pdf">
                 Otwórz PDF <span aria-hidden="true">→</span>
+                <span class="sr-only">(otwiera się w nowej karcie)</span>
               </span>
             </span>
           </a>
