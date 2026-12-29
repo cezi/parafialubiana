@@ -12,6 +12,7 @@ import { opisTerminu } from '../lib/nekrologi';
 import { daneKosciola } from '../lib/seo';
 import { opisGodziny, terminyWPrzedziale } from '../lib/terminarz';
 import {
+  biuletyny,
   daneParafii,
   godzinyMszy,
   nadchodzaceMsze,
@@ -29,6 +30,7 @@ const listaTematow = await tematy();
 const dzis = dzisiajLokalnie();
 const wydarzeniaWkrotce = terminyWPrzedziale(await wydarzenia(), dzis, dodajDni(dzis, 60)).slice(0, 4);
 const zmarli = await nekrologiAktualne();
+const [biuletyn] = await biuletyny();
 const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', ');
 ---
 
@@ -128,6 +130,29 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
         </a>
       </Karta>
 
+      {biuletyn && (
+        <Karta tytul="Biuletyn „Lubianô”" link={{ etykieta: 'Wszystkie numery', href: '/biuletyn/' }}>
+          <a href={biuletyn.pdf} class="biuletyn">
+            {biuletyn.okladka && (
+              <img
+                src={biuletyn.okladka}
+                alt=""
+                width={biuletyn.okladkaWymiary.szer}
+                height={biuletyn.okladkaWymiary.wys}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <span>
+              <span class="biuletyn__numer">Nr {biuletyn.numer}</span>
+              <span class="biuletyn__pdf">
+                Otwórz PDF <span aria-hidden="true">→</span>
+              </span>
+            </span>
+          </a>
+        </Karta>
+      )}
+
       <Karta tytul="Ofiary na rzecz parafii">
         <p class="konto">
           {parafia.bank}
@@ -154,6 +179,38 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
 </Uklad>
 
 <style>
+  .biuletyn {
+    display: flex;
+    gap: var(--odstep-3);
+    align-items: center;
+    color: var(--kolor-tekst);
+    text-decoration: none;
+  }
+
+  .biuletyn img {
+    flex: none;
+    width: 5.5rem;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: var(--cien-wysoki);
+  }
+
+  .biuletyn__numer {
+    display: block;
+    font-weight: 600;
+  }
+
+  .biuletyn__pdf {
+    display: block;
+    margin-top: var(--odstep-1);
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-akcent);
+  }
+
+  .biuletyn:hover .biuletyn__numer {
+    text-decoration: underline;
+  }
+
   .zmarli {
     display: flex;
     flex-direction: column;

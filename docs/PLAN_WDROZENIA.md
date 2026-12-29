@@ -18,7 +18,7 @@
 
 ### 1.2 Prototyp
 
-Wybrany kierunek „Tradycja”: EB Garamond + Instrument Sans, bordo `oklch(0.45 0.12 20)`, ciepłe tło `#efe8db`, zaokrąglone karty. Ekrany: Start, Ogłoszenia (+archiwum, udostępnij, drukuj), Intencje (widok tygodnia, „zauważyłeś błąd?”, ofiara za Mszę), Msze i nabożeństwa, Terminarz (miesiąc + szczegóły, „Dodaj do kalendarza”), Kancelaria i kontakt (mapa, konta, darowizna online, RODO), Duszpasterstwo i grupy, Historia (kalendarium, proboszczowie, opis kościoła), Nasz Cmentarz (godziny, opłaty, mogily.pl, regulamin), Biuletyn „Lubiano” (PDF, okładka automatyczna, numery), Ochrona dzieci (telefony, osoba odpowiedzialna, dokumenty), stopka, instrukcja instalacji (Android/iOS). Mobile: dolny pasek zakładek (Start · Ogłoszenia · Intencje · Terminarz · Parafia); desktop: górna nawigacja.
+Wybrany kierunek „Tradycja”: EB Garamond + Instrument Sans, bordo `oklch(0.45 0.12 20)`, ciepłe tło `#efe8db`, zaokrąglone karty. Ekrany: Start, Ogłoszenia (+archiwum, udostępnij, drukuj), Intencje (widok tygodnia, „zauważyłeś błąd?”, ofiara za Mszę), Msze i nabożeństwa, Terminarz (miesiąc + szczegóły, „Dodaj do kalendarza”), Kancelaria i kontakt (mapa, konta, darowizna online, RODO), Duszpasterstwo i grupy, Historia (kalendarium, proboszczowie, opis kościoła), Nasz Cmentarz (godziny, opłaty, mogily.pl, regulamin), Biuletyn „Lubianô” (PDF, okładka automatyczna, numery), Ochrona dzieci (telefony, osoba odpowiedzialna, dokumenty), stopka, instrukcja instalacji (Android/iOS). Mobile: dolny pasek zakładek (Start · Ogłoszenia · Intencje · Terminarz · Parafia); desktop: górna nawigacja.
 
 Prototyp **rozszerza zakres briefu** (biuletyn, cmentarz, darowizna online, RODO, grupy) — przyjmuję go jako zatwierdzony zakres UX.
 
@@ -181,8 +181,9 @@ Szacunek pracy: ~23–28 dni roboczych łącznie z testami i szkoleniem; bufor n
 | E5-5 | Polityka prywatności (push, Cloudflare, brak cookies śledzących), klauzula RODO z obecnej strony; publikacja intencji, nekrologów i zdjęć oraz trwały zapis w historii zmian (D-16); wzór zgody na publikację intencji do zeszytu intencji w kancelarii | akceptacja parafii |
 | E5-6 | Migracja domeny: dostęp do panelu webd.pl i rejestratora, spis rekordów DNS webd.pl (w tym MX/SPF!), przeniesienie NS do Cloudflare, `_redirects` starych URL-i, okres równoległy; przed odbiorem zdecydować o `preview_urls` (podgląd przykładów Kroniki `kronika-przyklady-…workers.dev` pozostawiony 2026-12-23 decyzją wykonawcy) | stare linki → 301, poczta działa |
 | E5-7 | Monitoring: Cloudflare Analytics (bez cookies), alert e-mail przy błędach crona/kampanii; backup D1 | runbook „co zrobić, gdy…” |
-| E5-8 | Redaktor: Ksiądz Proboszcz (plubiana@diecezja-pelplin.pl) — konto GitHub z MFA i dodanie do repo (rola *write*), szkolenie redaktora (1–1,5 h) + **instrukcja redaktora** z zrzutami ekranu (dodaj ogłoszenia, intencje, wydarzenie z przypomnieniem, biuletyn); zasady redakcyjne D-16 (intencje za żyjących — tylko imię); link do wzoru zgody rodziców (E2-10, `/uploads/dokumenty/zgoda-rodzicow-udzial-w-zajeciach-i-wizerunek.pdf`) — zdjęcia rozpoznawalnych dzieci w Kronice tylko z podpisaną zgodą | redaktor samodzielnie publikuje tydzień |
-| E5-10 | Treści od parafii (przeniesione z E2-5 po zamknięciu Etapu 2, 2026-12-24): opisy grup od Proboszcza; pierwszy numer biuletynu „Lubiano” (PDF) — dział biuletynu i karta na Start pojawią się automatycznie | opisy grup na stronie Duszpasterstwo; biuletyn widoczny |
+| E5-8 | Redaktor: Ksiądz Proboszcz (plubiana@diecezja-pelplin.pl) — konto GitHub z MFA i dodanie do repo (rola *write*), szkolenie redaktora (1–1,5 h) + **instrukcja redaktora** z zrzutami ekranu (dodaj ogłoszenia, intencje, wydarzenie z przypomnieniem, biuletyn); zasady redakcyjne D-16 (intencje za żyjących — tylko imię); link do wzoru zgody rodziców (E2-10, `/uploads/dokumenty/zgoda-rodzicow-udzial-w-zajeciach-i-wizerunek.pdf`) — zdjęcia rozpoznawalnych dzieci w Kronice tylko z podpisaną zgodą; **biuletyn: do panelu wgrywać wersję internetową PDF** (zdjęcia rozpoznawalnych dzieci rozmyte, chyba że są zgody rodziców); po aktualizacji strony przeładować kartę panelu | redaktor samodzielnie publikuje tydzień |
+| E5-10 | Treści od parafii (przeniesione z E2-5 po zamknięciu Etapu 2, 2026-12-24): opisy grup od Proboszcza; biuletyn „Lubianô” — nr 1 (czerwiec/lipiec 2026) i nr 2 (grudzień 2026) opublikowane 2026-12-29 jako wersje internetowe: 3 zdjęcia rozpoznawalnych dzieci rozmyte (§13 Standardów; oryginały po potwierdzeniu zgód rodziców) | opisy grup na stronie Duszpasterstwo; biuletyn widoczny |
+| E5-11 | Biuletyn: okładka generowana z 1. strony PDF, gdy redaktor jej nie wgra (dziś: okładka wgrywana w panelu) | numer bez okładki ma okładkę na stronie |
 | E5-9 | Odbiór: protokół, przekazanie dostępów, start gwarancji 12 mies. | protokół podpisany |
 
 ### Faza 2 (po odbiorze, osobna wycena)
@@ -203,7 +204,7 @@ Przycisk „wyślij teraz”, kategorie powiadomień. Odrzucone 2026-11-19: e-ma
 **Terminy kamieni milowych w GitHub** (ustalone 2026-11-20, start 19.11.2026; zmienione 2026-12-03: Etapy 1–4 o tydzień, Etap 5 po Świętach; 2026-12-16: Etap 2 → 23.12, Etapy 3–4 → 9.01, Etap 5 → 20.01.2027): Etap 0 — 25.11.2026 · Etap 1 — 9.12.2026 · Etap 2 — 23.12.2026 · Etap 3 — 9.1.2027 · Etap 4 — 9.1.2027 · Etap 5 — 20.1.2027 · Faza 2 — bez terminu (po odbiorze, osobna wycena).
 Zadania z własną datą spoza terminu kamienia milowego: na początku treści Issue linia `Termin: RRRR-MM-DD (opis)` — z niej korzysta codzienne przypomnienie.
 
-**Ścieżka krytyczna:** dostępy (Cloudflare, domena, konto GitHub redaktora) i materiały od parafii (osoba odpowiedzialna za ochronę dzieci, dokumenty, opisy grup, zdjęcia, archiwalne numery „Lubiano”).
+**Ścieżka krytyczna:** dostępy (Cloudflare, domena, konto GitHub redaktora) i materiały od parafii (osoba odpowiedzialna za ochronę dzieci, dokumenty, opisy grup, zdjęcia, archiwalne numery „Lubianô”).
 
 ---
 

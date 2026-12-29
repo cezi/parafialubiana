@@ -1,6 +1,6 @@
 // Dostęp do treści z panelu (kolekcje Astro) — jedno miejsce dla stron i komponentów.
 // „Dziś” liczy się przy budowaniu w strefie parafii; strona przebudowuje się co noc (deploy.yml).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getCollection, getEntry } from 'astro:content';
 import { infoWebp } from '../../scripts/zdjecia-kontrola.mjs';
 import { dodajDni, dzisiajLokalnie, godzinaLokalnie, poniedzialek } from './czas';
@@ -122,6 +122,30 @@ export async function kronika() {
     }))
     .sort((a, b) => b.data.localeCompare(a.data) || a.tytul.localeCompare(b.tytul, 'pl'));
 }
+
+// ---------- Biuletyn „Lubianô” ----------
+/** Numery biuletynu, najnowszy pierwszy; z rozmiarem PDF i wymiarami okładki (WebP). */
+export async function biuletyny() {
+  return (await getCollection('biuletyn'))
+    .map((e) => {
+      const pdf = `public${e.data.pdf}`;
+      const okladka = e.data.okladka as string | undefined;
+      return {
+        id: e.id,
+        ...e.data,
+        okladka,
+        rozmiarPdf: existsSync(pdf) ? statSync(pdf).size : undefined,
+        okladkaWymiary: okladka ? wymiary(okladka) : {},
+      };
+    })
+    .sort((a, b) => b.data.localeCompare(a.data));
+}
+
+/** „3,5 MB” — rozmiar pliku do opisu linku. */
+export const opisRozmiaru = (bajty: number | undefined) =>
+  bajty === undefined
+    ? ''
+    : `${(bajty / 1_000_000).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} MB`;
 
 // ---------- Strony stałe, grupy, duszpasterze, cmentarz (E2-5) ----------
 /** Strona stała z panelu (src/content/strony/<id>.md) — z treścią i dokumentami do pobrania. */

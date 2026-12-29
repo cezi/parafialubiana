@@ -1,0 +1,194 @@
+---
+// Biuletyn „Lubianô” (E2-5 / E5-10): najnowszy numer z okładką i spisem treści, wcześniejsze numery, PDF do pobrania.
+// Okładka: obraz z panelu (pierwsza strona PDF). Wersje internetowe PDF — zdjęcia rozpoznawalnych dzieci rozmyte (§13 Standardów).
+import Karta from '../../components/Karta.astro';
+import Kicker from '../../components/Kicker.astro';
+import Przycisk from '../../components/Przycisk.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+import { biuletyny, opisRozmiaru } from '../../lib/tresci';
+
+const [najnowszy, ...wczesniejsze] = await biuletyny();
+const EMAIL_REDAKCJI = 'lubiano@gmail.com';
+---
+
+<Uklad
+  tytul="Biuletyn „Lubianô”"
+  opis="Lubianô — moje miejsce, mój dom, moja parafia. Biuletyn Parafii św. Maksymiliana Marii Kolbego w Łubianie: numery do pobrania (PDF)."
+  {...(najnowszy?.okladka ? { obraz: najnowszy.okladka } : {})}
+>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>Biuletyn „Lubianô”</h1>
+  <p class="wstep">
+    <em>Lubianô — moje miejsce, mój dom, moja parafia.</em> Tytuł to kaszubska nazwa naszej miejscowości.
+    Biuletyn ukazuje się raz na pół roku i jest bezpłatnie dostarczany do domów.
+  </p>
+
+  {najnowszy ? (
+    <Karta tytul={`Nr ${najnowszy.numer}`} class="najnowszy">
+      <div class="najnowszy__uklad">
+        {najnowszy.okladka && (
+          <a href={najnowszy.pdf} class="okladka">
+            <img
+              src={najnowszy.okladka}
+              alt={`Okładka biuletynu „Lubianô” nr ${najnowszy.numer}`}
+              width={najnowszy.okladkaWymiary.szer}
+              height={najnowszy.okladkaWymiary.wys}
+              loading="eager"
+              decoding="async"
+            />
+          </a>
+        )}
+        <div>
+          {najnowszy.spis_tresci.length > 0 && (
+            <>
+              <h3 class="w-numerze">W numerze</h3>
+              <ul class="spis">
+                {najnowszy.spis_tresci.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <Przycisk href={najnowszy.pdf}>
+            Otwórz PDF <span class="rozmiar">({opisRozmiaru(najnowszy.rozmiarPdf)})</span>
+          </Przycisk>
+        </div>
+      </div>
+    </Karta>
+  ) : (
+    <p>Pierwszy numer pojawi się wkrótce.</p>
+  )}
+
+  {wczesniejsze.length > 0 && (
+    <section aria-labelledby="wczesniejsze" class="wczesniejsze">
+      <h2 id="wczesniejsze">Wcześniejsze numery</h2>
+      <ul>
+        {wczesniejsze.map((b) => (
+          <li>
+            <a href={b.pdf} class="numer">
+              {b.okladka && (
+                <img
+                  src={b.okladka}
+                  alt=""
+                  width={b.okladkaWymiary.szer}
+                  height={b.okladkaWymiary.wys}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <span class="numer__tytul">Nr {b.numer}</span>
+              <span class="numer__pdf">PDF, {opisRozmiaru(b.rozmiarPdf)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <p class="dopisek">
+    Chcesz napisać do biuletynu albo podzielić się zdjęciami z życia parafii? Napisz:{' '}
+    <a href={`mailto:${EMAIL_REDAKCJI}`}>{EMAIL_REDAKCJI}</a>.
+  </p>
+  <p class="dopisek">
+    W wersji internetowej zdjęcia, na których można rozpoznać dzieci, są rozmyte — zgodnie ze{' '}
+    <a href="/ochrona-dzieci-i-mlodziezy/">Standardami ochrony małoletnich</a>.
+  </p>
+</Uklad>
+
+<style>
+  .wstep {
+    max-width: 44rem;
+    margin: 0 0 var(--odstep-4);
+    font-size: var(--tekst-tresc);
+  }
+
+  :global(.najnowszy) {
+    margin-bottom: var(--odstep-5);
+  }
+
+  .najnowszy__uklad {
+    display: grid;
+    gap: var(--odstep-4);
+    align-items: start;
+  }
+
+  @media (min-width: 40rem) {
+    .najnowszy__uklad {
+      grid-template-columns: minmax(10rem, 16rem) 1fr;
+    }
+  }
+
+  .okladka img,
+  .numer img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--promien-maly);
+    box-shadow: var(--cien-wysoki);
+  }
+
+  .okladka {
+    display: block;
+    max-width: 16rem;
+    border-radius: var(--promien-maly);
+  }
+
+  .w-numerze {
+    margin: 0 0 var(--odstep-2);
+    font-size: var(--tekst-ui);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .spis {
+    margin: 0 0 var(--odstep-4);
+    padding-left: 1.2em;
+  }
+
+  .spis li + li {
+    margin-top: var(--odstep-1);
+  }
+
+  .rozmiar {
+    font-weight: 400;
+  }
+
+  .wczesniejsze ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--odstep-4);
+    margin: var(--odstep-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .numer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--odstep-1);
+    color: var(--kolor-tekst);
+    text-decoration: none;
+  }
+
+  .numer__tytul {
+    margin-top: var(--odstep-1);
+    font-weight: 600;
+  }
+
+  .numer:hover .numer__tytul {
+    text-decoration: underline;
+  }
+
+  .numer__pdf,
+  .dopisek {
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .dopisek {
+    max-width: 44rem;
+    margin: var(--odstep-4) 0 0;
+  }
+</style>
