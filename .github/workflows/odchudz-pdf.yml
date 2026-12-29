@@ -1,0 +1,54 @@
+name: Odchudzenie PDF biuletynu
+
+# Po wgraniu PDF-a z panelu (commit na main) zmniejsza zdjęcia w pliku do jakości ekranowej,
+# zapisuje wynik z powrotem do repo i uruchamia CI → wdrożenie (commit z GITHUB_TOKEN sam CI nie uruchamia).
+# Skrypt pomija pliki już odchudzone, więc ponowne uruchomienie niczego nie psuje.
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/web/public/uploads/biuletyn/**.pdf
+  workflow_dispatch:
+
+permissions:
+  contents: write # zapis odchudzonego PDF-a
+  actions: write # uruchomienie CI po zapisie
+
+concurrency:
+  group: odchudz-pdf
+  cancel-in-progress: false
+
+jobs:
+  odchudzenie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalacja PyMuPDF
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pymupdf==2.3
+
+      - name: Odchudzenie
+        working-directory: apps/web
+        run: |
+          shopt -s nullglob
+          pliki=(public/uploads/biuletyn/*.pdf)
+          [ ${#pliki[@]} -eq 0 ] || "$RUNNER_TEMP/venv/bin/python" scripts/odchudz-pdf.py "${pliki[@]}"
+
+      - name: Zapis i uruchomienie CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then
+            echo "Nic do odchudzenia."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/public/uploads/biuletyn
+          git commit -m "Treść: odchudzenie PDF biuletynu (automat)"
+          git pull --rebase
+          git push
+          gh workflow run ci.yml --ref main

@@ -370,8 +370,30 @@ export const konfiguracja: CmsConfig = {
       fields: [
         tekst('numer', 'Numer', true, 'np. 3/2026'),
         data('data', 'Data wydania'),
-        { name: 'pdf', label: 'Plik PDF', widget: 'file' },
-        { name: 'okladka', label: 'Okładka (opcjonalnie)', widget: 'image', required: false },
+        {
+          name: 'pdf',
+          label: 'Plik PDF',
+          widget: 'file',
+          hint: 'Wersja internetowa (zdjęcia dzieci rozmyte). Po zapisie automat zmniejszy plik.',
+          // Unikalna nazwa: nowy plik nie nadpisze starego numeru, a przeglądarki nie pokażą starej wersji z pamięci.
+          media_libraries: {
+            default: {
+              config: {
+                max_file_size: 52_428_800, // 50 MB — PDF prosto z drukarni; automat potem go odchudza
+                filename_template: 'lubiano-nr-{{fields.numer}}-{{uuid_short}}',
+              },
+            },
+          },
+        },
+        {
+          name: 'okladka',
+          label: 'Okładka (opcjonalnie)',
+          widget: 'image',
+          required: false,
+          media_libraries: {
+            default: { config: { filename_template: 'lubiano-nr-{{fields.numer}}-okladka-{{uuid_short}}' } },
+          },
+        },
         {
           name: 'spis_tresci',
           label: 'W numerze',
