@@ -35,7 +35,7 @@ const opis =
     <a href="/biuletyn/" class="pasek__wstecz">
       <span aria-hidden="true">←</span> Wszystkie numery
     </a>
-    <a href={b.pdf} download={b.nazwaPdf} class="pasek__pobierz">
+    <a href={b.pdf} download={b.nazwaPdf} class="pasek__pobierz" data-pobierz-pdf>
       Pobierz PDF <span class="rozmiar">({opisRozmiaru(b.rozmiarPdf)})</span>
     </a>
   </div>
@@ -88,6 +88,11 @@ const opis =
     </a>
   </p>
 </Uklad>
+
+<script>
+  import { podlaczPobieraniePdf } from '../../lib/pobierz-pdf';
+  podlaczPobieraniePdf();
+</script>
 
 <style>
   /* Pasek przyklejony u góry: powrót i pobieranie zawsze pod ręką, także na 16. stronie. */

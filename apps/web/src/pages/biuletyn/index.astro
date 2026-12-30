@@ -56,7 +56,12 @@ const NA_START = 2;
           )}
           <div class="akcje">
             <Przycisk href={`/biuletyn/${najnowszy.id}/`}>Czytaj numer</Przycisk>
-            <Przycisk href={najnowszy.pdf} pobierz={najnowszy.nazwaPdf} wariant="drugorzedny">
+            <Przycisk
+              href={najnowszy.pdf}
+              pobierz={najnowszy.nazwaPdf}
+              wariant="drugorzedny"
+              data-pobierz-pdf
+            >
               Pobierz PDF <span class="rozmiar">({opisRozmiaru(najnowszy.rozmiarPdf)})</span>
             </Przycisk>
           </div>
@@ -113,6 +118,9 @@ const NA_START = 2;
 </Uklad>
 
 <script>
+  import { podlaczPobieraniePdf } from '../../lib/pobierz-pdf';
+  podlaczPobieraniePdf();
+
   // „Pokaż więcej” tylko z JS — bez JS widać wszystkie numery. Zwijanie działa tylko na wąskim ekranie (CSS).
   const sekcja = document.querySelector<HTMLElement>('.wczesniejsze');
   const przycisk = sekcja?.querySelector<HTMLButtonElement>('.pokaz-wiecej');
