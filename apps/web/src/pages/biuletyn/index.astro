@@ -1,7 +1,8 @@
 ---
 // Biuletyn „Lubianô” (E2-5 / E5-10): najnowszy numer z okładką i spisem treści, wcześniejsze numery, PDF do pobrania.
 // Okładka: 1. strona PDF, robiona automatycznie (scripts/biuletyn-automat.py, workflow biuletyn-automat.yml). Wersje internetowe PDF — zdjęcia rozpoznawalnych dzieci rozmyte (§13 Standardów).
-// PDF otwiera się w nowej karcie — w zainstalowanej aplikacji (PWA) nie ma przycisku „wstecz”, a nowa karta ma „zamknij”.
+// Numery czyta się na stronie numeru (/biuletyn/<id>/: strony jako obrazy + tekst) — w zainstalowanej aplikacji (PWA)
+// otwarty PDF zajmował cały ekran bez możliwości powrotu. PDF tylko do pobrania.
 import Karta from '../../components/Karta.astro';
 import Kicker from '../../components/Kicker.astro';
 import Przycisk from '../../components/Przycisk.astro';
@@ -31,7 +32,7 @@ const NA_START = 2;
     <Karta tytul={`Nr ${najnowszy.numer}`} class="najnowszy">
       <div class="najnowszy__uklad">
         {najnowszy.okladka && (
-          <a href={najnowszy.pdf} class="okladka" target="_blank" rel="noopener">
+          <a href={`/biuletyn/${najnowszy.id}/`} class="okladka">
             <img
               src={najnowszy.okladka}
               alt={`Okładka biuletynu „Lubianô” nr ${najnowszy.numer}`}
@@ -53,9 +54,12 @@ const NA_START = 2;
               </ul>
             </>
           )}
-          <Przycisk href={najnowszy.pdf} zewnetrzny>
-            Otwórz PDF <span class="rozmiar">({opisRozmiaru(najnowszy.rozmiarPdf)})</span>
-          </Przycisk>
+          <div class="akcje">
+            <Przycisk href={`/biuletyn/${najnowszy.id}/`}>Czytaj numer</Przycisk>
+            <Przycisk href={najnowszy.pdf} pobierz={najnowszy.nazwaPdf} wariant="drugorzedny">
+              Pobierz PDF <span class="rozmiar">({opisRozmiaru(najnowszy.rozmiarPdf)})</span>
+            </Przycisk>
+          </div>
         </div>
       </div>
     </Karta>
@@ -69,7 +73,7 @@ const NA_START = 2;
       <ul id="lista-numerow">
         {wczesniejsze.map((b) => (
           <li>
-            <a href={b.pdf} class="numer" target="_blank" rel="noopener">
+            <a href={`/biuletyn/${b.id}/`} class="numer">
               {b.okladka && (
                 <img
                   src={b.okladka}
@@ -82,8 +86,9 @@ const NA_START = 2;
               )}
               <span class="numer__opis">
                 <span class="numer__tytul">Nr {b.numer}</span>
-                <span class="numer__pdf">PDF, {opisRozmiaru(b.rozmiarPdf)}</span>
-                <span class="sr-only">(otwiera się w nowej karcie)</span>
+                <span class="numer__pdf">
+                  {b.strony.length > 0 ? `${b.strony.length} stron` : `PDF, ${opisRozmiaru(b.rozmiarPdf)}`}
+                </span>
               </span>
             </a>
           </li>
@@ -180,6 +185,12 @@ const NA_START = 2;
 
   .rozmiar {
     font-weight: 400;
+  }
+
+  .akcje {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--odstep-2);
   }
 
   .wczesniejsze ul {

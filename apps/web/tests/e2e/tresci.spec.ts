@@ -194,23 +194,38 @@ test('kronika: lista i wpis z linkiem „Zgłoś zdjęcie do usunięcia”', asy
   }
 });
 
-test('biuletyn: numery z PDF (lub pusty stan); karta na stronie głównej', async ({ page, request }) => {
+test('biuletyn: numery, strona numeru do czytania, PDF do pobrania; karta na stronie głównej', async ({
+  page,
+  request,
+}) => {
   await page.goto('/biuletyn/');
   await expect(page.getByRole('heading', { level: 1, name: 'Biuletyn „Lubianô”' })).toBeVisible();
-  const pdf = page.getByRole('link', { name: /Otwórz PDF/ });
-  if ((await pdf.count()) === 0) {
+  const czytaj = page.getByRole('link', { name: 'Czytaj numer' });
+  if ((await czytaj.count()) === 0) {
     await expect(page.getByText('Pierwszy numer pojawi się wkrótce.')).toBeVisible();
     return;
   }
+  // Numer czyta się na stronie (w aplikacji PWA otwarty PDF nie miał „wstecz”), PDF jest tylko do pobrania.
+  await czytaj.click();
+  await expect(page).toHaveURL(/\/biuletyn\/[^/]+\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: /^Nr / })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Wszystkie numery/ }).first()).toBeVisible();
+  const strony = page.getByRole('list', { name: 'Strony biuletynu' }).getByRole('img');
+  expect(await strony.count()).toBeGreaterThan(0);
+  await expect(strony.first()).toHaveAttribute('alt', 'Strona 1');
+  const pdf = page.getByRole('link', { name: /Pobierz PDF/ });
+  await expect(pdf).toHaveAttribute('download', /^Lubiano-.+\.pdf$/);
   const adres = await pdf.getAttribute('href');
   expect(adres).toMatch(/^\/uploads\/biuletyn\/.+\.pdf$/);
-  // Nowa karta: w zainstalowanej aplikacji (PWA) nie ma „wstecz”, a z nowej karty da się wrócić.
-  await expect(pdf).toHaveAttribute('target', '_blank');
   const odp = await request.get(adres!);
   expect(odp.status()).toBe(200);
   expect(odp.headers()['content-type']).toContain('application/pdf');
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Biuletyn „Lubianô”' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Czytaj numer/ })).toHaveAttribute(
+    'href',
+    /^\/biuletyn\/.+\/$/,
+  );
 });
 
 test('duszpasterstwo: wyróżniona grupa i lista grup', async ({ page }) => {
@@ -230,6 +245,7 @@ for (const adres of [
   '/nekrologi/',
   '/kronika/',
   '/biuletyn/',
+  '/biuletyn/2026-11-20-nr-2/',
   '/cmentarz/',
   '/ochrona-dzieci-i-mlodziezy/',
   '/polityka-prywatnosci/',

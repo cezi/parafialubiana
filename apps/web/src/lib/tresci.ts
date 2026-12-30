@@ -124,7 +124,21 @@ export async function kronika() {
 }
 
 // ---------- Biuletyn „Lubianô” ----------
-/** Numery biuletynu, najnowszy pierwszy; z rozmiarem PDF i wymiarami okładki (WebP). */
+/** Strona numeru do czytania w aplikacji — obraz i tekst z PDF (robi je scripts/biuletyn-automat.py). */
+export interface StronaBiuletynu {
+  obraz: string;
+  szer: number;
+  wys: number;
+  tekst: string[];
+}
+
+function stronyBiuletynu(id: string): StronaBiuletynu[] {
+  const plik = `src/data/biuletyn/${id}.json`;
+  if (!existsSync(plik)) return []; // automat jeszcze nie skończył — strona numeru pokaże sam PDF
+  return (JSON.parse(readFileSync(plik, 'utf-8')) as { strony: StronaBiuletynu[] }).strony;
+}
+
+/** Numery biuletynu, najnowszy pierwszy; z rozmiarem PDF, wymiarami okładki (WebP) i stronami do czytania. */
 export async function biuletyny() {
   return (await getCollection('biuletyn'))
     .map((e) => {
@@ -136,6 +150,9 @@ export async function biuletyny() {
         okladka,
         rozmiarPdf: existsSync(pdf) ? statSync(pdf).size : undefined,
         okladkaWymiary: okladka ? wymiary(okladka) : {},
+        strony: stronyBiuletynu(e.id),
+        /** Nazwa pliku przy pobieraniu, np. „Lubiano-nr-2-grudzien-2026.pdf”. */
+        nazwaPdf: `Lubiano-${e.id.replace(/^\d{4}-\d{2}-\d{2}-/, '')}.pdf`,
       };
     })
     .sort((a, b) => b.data.localeCompare(a.data));

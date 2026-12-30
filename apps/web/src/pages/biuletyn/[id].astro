@@ -1,0 +1,204 @@
+---
+// Numer biuletynu do czytania w aplikacji: strony jako obrazy (powiększanie palcem) + tekst każdej strony
+// (czytniki ekranu, wyszukiwarki) + „Pobierz PDF”. Zamiast otwierania PDF-a — w zainstalowanej aplikacji (PWA,
+// zwłaszcza iPhone) PDF otwierał się na pełnym ekranie bez możliwości powrotu.
+// Obrazy i tekst robi automat (scripts/biuletyn-automat.py) po wgraniu PDF-a w panelu.
+import type { GetStaticPaths } from 'astro';
+import Kicker from '../../components/Kicker.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { biuletyny, opisRozmiaru } from '../../lib/tresci';
+
+export const getStaticPaths = (async () =>
+  (await biuletyny()).map((numer) => ({
+    params: { id: numer.id },
+    props: { numer },
+  }))) satisfies GetStaticPaths;
+
+type Numer = Awaited<ReturnType<typeof biuletyny>>[number];
+interface Props {
+  numer: Numer;
+}
+
+const { numer: b } = Astro.props;
+const tytul = `Biuletyn „Lubianô” nr ${b.numer}`;
+const opis =
+  b.spis_tresci.length > 0
+    ? `W numerze: ${b.spis_tresci.join('; ')}.`.slice(0, 300)
+    : `${tytul} — biuletyn Parafii św. Maksymiliana Marii Kolbego w Łubianie.`;
+---
+
+<Uklad tytul={tytul} opis={opis} typ="article" {...(b.okladka ? { obraz: b.okladka } : {})}>
+  <Kicker href="/biuletyn/">Biuletyn „Lubianô”</Kicker>
+  <h1>Nr {b.numer}</h1>
+
+  <div class="pasek">
+    <a href="/biuletyn/" class="pasek__wstecz">
+      <span aria-hidden="true">←</span> Wszystkie numery
+    </a>
+    <a href={b.pdf} download={b.nazwaPdf} class="pasek__pobierz">
+      Pobierz PDF <span class="rozmiar">({opisRozmiaru(b.rozmiarPdf)})</span>
+    </a>
+  </div>
+
+  {b.spis_tresci.length > 0 && (
+    <details class="spis" open>
+      <summary>W numerze</summary>
+      <ul>
+        {b.spis_tresci.map((p) => (
+          <li>{p}</li>
+        ))}
+      </ul>
+    </details>
+  )}
+
+  {b.strony.length > 0 ? (
+    <ol class="strony" aria-label="Strony biuletynu">
+      {b.strony.map((s, i) => (
+        <li id={`strona-${i + 1}`}>
+          <img
+            src={s.obraz}
+            alt={`Strona ${i + 1}`}
+            width={s.szer}
+            height={s.wys}
+            loading={i < 2 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+          {s.tekst.length > 0 && (
+            <details class="tekst-strony">
+              <summary>Tekst strony {i + 1}</summary>
+              {s.tekst.map((akapit) => (
+                <p>{akapit}</p>
+              ))}
+            </details>
+          )}
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <p class="czeka">Podgląd stron pojawi się za kilka minut. Do tego czasu numer można pobrać jako PDF.</p>
+  )}
+
+  <p class="dopisek">
+    W wersji internetowej zdjęcia, na których można rozpoznać dzieci, są rozmyte — zgodnie ze{' '}
+    <a href="/ochrona-dzieci-i-mlodziezy/">Standardami ochrony małoletnich</a>.
+  </p>
+  <p class="powrot">
+    <a href="/biuletyn/">
+      <span aria-hidden="true">←</span> Wszystkie numery biuletynu
+    </a>
+  </p>
+</Uklad>
+
+<style>
+  /* Pasek przyklejony u góry: powrót i pobieranie zawsze pod ręką, także na 16. stronie. */
+  .pasek {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--odstep-2);
+    margin: 0 calc(-1 * var(--odstep-2)) var(--odstep-4);
+    padding: var(--odstep-2);
+    background: var(--kolor-tlo);
+    border-bottom: 1px solid var(--kolor-linia);
+  }
+
+  .pasek__wstecz {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--odstep-1);
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  /* Mały przycisk — pasek ma zostać jednym wierszem także na telefonie. */
+  .pasek__pobierz {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
+    padding: 0 var(--odstep-3);
+    border: 1px solid var(--kolor-linia);
+    border-radius: var(--promien-pigulka);
+    background: var(--kolor-powierzchnia);
+    color: var(--kolor-akcent);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .pasek__pobierz:hover {
+    border-color: var(--kolor-akcent);
+  }
+
+  .rozmiar {
+    font-weight: 400;
+  }
+
+  @media (max-width: 24rem) {
+    .rozmiar {
+      display: none;
+    }
+  }
+
+  .spis {
+    max-width: 44rem;
+    margin-bottom: var(--odstep-4);
+  }
+
+  .spis summary,
+  .tekst-strony summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .spis ul {
+    margin: var(--odstep-2) 0 0;
+    padding-left: 1.2em;
+  }
+
+  .strony {
+    display: grid;
+    gap: var(--odstep-5);
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .strony img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--kolor-powierzchnia);
+    box-shadow: var(--cien-wysoki);
+  }
+
+  .tekst-strony {
+    margin-top: var(--odstep-2);
+    font-size: var(--tekst-drobny);
+  }
+
+  .tekst-strony p {
+    max-width: 44rem;
+    margin: var(--odstep-2) 0 0;
+  }
+
+  .czeka,
+  .dopisek {
+    max-width: 44rem;
+  }
+
+  .dopisek {
+    margin: var(--odstep-5) 0 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+
+  .powrot {
+    margin: var(--odstep-3) 0 0;
+  }
+</style>
