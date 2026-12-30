@@ -153,7 +153,7 @@ Szacunek pracy: ~23–28 dni roboczych łącznie z testami i szkoleniem; bufor n
 | ID | Zadanie | Kryterium akceptacji |
 |---|---|---|
 | E3-1 | Manifest, ikony (maskable, Apple touch), kolory, `scope`, `start_url`, skróty (Ogłoszenia, Intencje) | instalacja Android/Chrome, Edge desktop, iOS „Do ekranu początkowego” |
-| E3-2 | Service worker: precache powłoki, cache treści (network-first dla ogłoszeń/intencji, stale-while-revalidate dla stron), strona offline; **bez plików panelu `/admin/`** (ok. 24 MB fragmentów Sveltii) w precache | ostatnio oglądane ogłoszenia i intencje dostępne offline |
+| E3-2 | Service worker (`src/sw.ts`): precache powłoki (CSS/JS/fonty łacińskie używane przez publiczne strony, ok. 330 KB), **wszystkie strony network-first** (świeże „dziś”, najbliższa Msza — stale-while-revalidate pokazywałby wczorajsze), od razu zapisane: start, ogłoszenia, intencje, nabożeństwa, kancelaria; zdjęcia stale-while-revalidate; strona `/offline/` z listą zapisanych stron; baner „Brak internetu”; **bez plików panelu `/admin/`** (ok. 24 MB fragmentów Sveltii) w precache; PDF-y zawsze z sieci | ostatnio oglądane ogłoszenia i intencje dostępne offline |
 | E3-3 | Baner instalacji (Chrome `beforeinstallprompt`) + instrukcja dla iOS; nie natrętny (zamykany, pamiętany) | zgodne z prototypem |
 | E3-4 | Aktualizacje SW: komunikat „Dostępna nowa wersja” | brak „zawieszonych” starych wersji |
 

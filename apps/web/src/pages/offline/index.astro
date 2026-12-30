@@ -1,0 +1,91 @@
+---
+// Strona bez internetu (E3-2): service worker pokazuje ją, gdy brak sieci i brak zapisanej wersji strony.
+// Lista stron zapisanych w pamięci telefonu (cache „strony” z src/sw.ts) — z JS; bez JS same linki główne.
+import Przycisk from '../../components/Przycisk.astro';
+import Uklad from '../../layouts/Uklad.astro';
+---
+
+<Uklad tytul="Brak połączenia z internetem" noindex>
+  <h1>Brak połączenia z internetem</h1>
+  <p class="wstep">
+    Tej strony nie ma jeszcze w pamięci telefonu. Gdy internet wróci, otworzy się normalnie.
+  </p>
+  <Przycisk typ="button" class="ponow" data-ponow>
+    Spróbuj ponownie
+  </Przycisk>
+
+  <section aria-labelledby="zapisane" class="zapisane">
+    <h2 id="zapisane">Działa bez internetu</h2>
+    <p>Strony, które już były otwierane na tym urządzeniu:</p>
+    <ul data-lista-zapisanych>
+      <li>
+        <a href="/">Strona główna</a>
+      </li>
+      <li>
+        <a href="/ogloszenia/">Ogłoszenia parafialne</a>
+      </li>
+      <li>
+        <a href="/intencje-mszalne/">Intencje mszalne</a>
+      </li>
+      <li>
+        <a href="/nabozenstwa/">Msze i nabożeństwa</a>
+      </li>
+      <li>
+        <a href="/kancelaria-parafialna/">Kancelaria parafialna</a>
+      </li>
+    </ul>
+  </section>
+</Uklad>
+
+<script>
+  document.querySelector('[data-ponow]')?.addEventListener('click', () => window.location.reload());
+
+  // Lista zapisanych stron z pamięci service workera (tytuł z <title>, bez nazwy parafii).
+  const lista = document.querySelector<HTMLUListElement>('[data-lista-zapisanych]');
+  if (lista && 'caches' in window) {
+    void (async () => {
+      const cache = await caches.open('strony');
+      const zapisane = await Promise.all(
+        (await cache.keys()).map(async (zadanie) => {
+          const odp = await cache.match(zadanie);
+          const html = odp ? await odp.text() : '';
+          const tytul = new DOMParser().parseFromString(html, 'text/html').title.split(' — ')[0]?.trim();
+          return { adres: new URL(zadanie.url).pathname, tytul: tytul || new URL(zadanie.url).pathname };
+        }),
+      );
+      const strony = zapisane
+        .filter((s) => s.adres !== '/offline/')
+        .sort((a, b) => (a.adres === '/' ? -1 : b.adres === '/' ? 1 : a.tytul.localeCompare(b.tytul, 'pl')));
+      if (strony.length === 0) return;
+      lista.replaceChildren(
+        ...strony.map((s) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = s.adres;
+          a.textContent = s.adres === '/' ? 'Strona główna' : s.tytul;
+          li.append(a);
+          return li;
+        }),
+      );
+    })();
+  }
+</script>
+
+<style>
+  .wstep {
+    max-width: 44rem;
+    font-size: var(--tekst-tresc);
+  }
+
+  .zapisane {
+    margin-top: var(--odstep-6);
+  }
+
+  .zapisane ul {
+    padding-left: 1.2em;
+  }
+
+  .zapisane li + li {
+    margin-top: var(--odstep-2);
+  }
+</style>

@@ -1,4 +1,5 @@
 // PWA (E3-1): manifest, ikony, znaczniki w <head>. Instalacja: Android/Chrome, Edge, iOS „Do ekranu początkowego”.
+// E3-2: service worker — precache bez panelu, strony offline, strona /offline/.
 import { expect, test } from '@playwright/test';
 
 /** Wymiary obrazu PNG z nagłówka IHDR. */
@@ -70,4 +71,46 @@ test('<head>: manifest, favicony, ikona Apple; panel bez manifestu', async ({ pa
 
   const panel = await (await request.get('/admin/')).text();
   expect(panel).not.toContain('rel="manifest"');
+});
+
+test('service worker: precache bez plików panelu /admin/', async ({ request }) => {
+  const odp = await request.get('/sw.js');
+  expect(odp.status()).toBe(200);
+  const sw = await odp.text();
+  expect(sw).toContain('offline/index.html');
+  // Fragmenty Sveltii (panel) — nie mogą trafić do precache (ok. 24 MB).
+  expect(sw).not.toMatch(/pdf-worker|heic_dec|svgo\.browser/);
+  const wpisy = sw.match(/revision:/g) ?? [];
+  expect(wpisy.length).toBeGreaterThan(10);
+  expect(wpisy.length).toBeLessThan(150);
+});
+
+test('offline: zapisane strony działają z banerem, niezapisane → strona /offline/', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  // Po instalacji service worker zapisuje od razu najważniejsze strony (m.in. ogłoszenia).
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () =>
+          (await (await caches.open('strony')).keys()).map((z) => new URL(z.url).pathname),
+        ),
+      { timeout: 15_000 },
+    )
+    .toContain('/ogloszenia/');
+
+  await context.setOffline(true);
+  await page.goto('/ogloszenia/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Brak internetu' })).toBeVisible();
+
+  await page.goto('/cmentarz/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Brak połączenia z internetem' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ogłoszenia/ }).last()).toBeVisible();
+  await context.setOffline(false);
 });
