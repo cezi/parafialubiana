@@ -1,7 +1,9 @@
 // @ts-check
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { AstroPWAIntegration } from '@vite-pwa/astro';
 import { defineConfig } from 'astro/config';
+import { plikiPowloki } from './scripts/pwa-powloka.mjs';
 
 const SITE = 'https://parafialubiana.pl';
 
@@ -42,7 +44,31 @@ export default defineConfig({
   site: SITE,
   output: 'static',
   trailingSlash: 'always',
-  integrations: [mapaStrony()],
+  integrations: [
+    mapaStrony(),
+    // Service worker (E3-2, D-03): własny src/sw.ts (buildSW — w fazie 2 dojdą powiadomienia push).
+    // Manifest aplikacji jest statyczny (public/manifest.webmanifest, E3-1); rejestracja w Uklad.astro.
+    AstroPWAIntegration({
+      strategies: 'buildSW',
+      filename: 'sw.js',
+      manifest: false,
+      injectRegister: false,
+      buildSW: {
+        swSrc: 'src/sw.ts',
+        globPatterns: ['_astro/**/*.{js,css,woff2,webp,png,jpg,svg}', 'offline/index.html', 'favicon.svg'],
+        // Z /_astro/ tylko pliki używane przez publiczne strony — bez panelu /admin/ (Sveltia, ok. 24 MB).
+        manifestTransforms: [
+          (wpisy) => {
+            const powloka = plikiPowloki(fileURLToPath(new URL('./dist/', import.meta.url)));
+            return {
+              manifest: wpisy.filter((w) => !w.url.startsWith('_astro/') || powloka.has(`/${w.url}`)),
+              warnings: [],
+            };
+          },
+        ],
+      },
+    }),
+  ],
   // CSS zawsze w plikach (bez <style> w HTML) — pozwala na CSP style-src 'self' bez 'unsafe-inline' (public/_headers).
   build: { format: 'directory', inlineStylesheets: 'never' },
   // Skrypty komponentów zawsze jako pliki (Astro domyślnie wstawia małe skrypty do HTML) — CSP script-src 'self'.

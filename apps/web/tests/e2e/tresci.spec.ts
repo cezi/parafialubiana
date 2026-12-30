@@ -270,6 +270,7 @@ for (const adres of [
   '/kronika/',
   '/biuletyn/',
   '/biuletyn/2026-11-20-nr-2/',
+  '/offline/',
   '/cmentarz/',
   '/ochrona-dzieci-i-mlodziezy/',
   '/polityka-prywatnosci/',

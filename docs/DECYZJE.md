@@ -60,6 +60,7 @@ Opcje:
 
 **Rekomendacja:** spike (pół dnia) na A; jeśli peer deps/build nie przechodzą czysto → **B**. C odrzucić.
 **Decyzja (2026-11-19): A — sprawdzone.** Aktualnie stabilne jest **Astro 7** (7.4.13, wymaga Node ≥ 22.23.4), nie Astro 6. `@vite-pwa/astro` 2.0.3 deklaruje zgodność z Astro 5/6/7 (Vite 8). Test: Astro 7.4.13 + `AstroPWAIntegration` (eksport nazwany — w v2 nie ma eksportu domyślnego) ze strategią `buildSW` i własnym `src/sw.ts` (precache Workbox + `push` + `notificationclick`) — build przechodzi, `sw.js` zawiera manifest precache i obsługę push. Wybór: **Astro 7 + @vite-pwa/astro 2 (buildSW)**.
+**Wdrożenie (E3-2, 2026-12-30):** `@vite-pwa/astro` 2.0.5 (oparte na `@unplugin-pwa`) — własny service worker w TypeScripcie tylko przez `strategies: 'buildSW'` z `buildSW.swSrc: 'src/sw.ts'` (`injectManifest` z plikiem `.ts` kończy build błędem). Manifest aplikacji statyczny (`manifest: false`), rejestracja własna w `Uklad.astro` (`injectRegister: false`, bez skryptu inline — CSP). Lista precache filtrowana `manifestTransforms` (`scripts/pwa-powloka.mjs`) — panel `/admin/` dzieli katalog `/_astro/` ze stroną.
 
 ---
 

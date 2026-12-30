@@ -68,6 +68,9 @@ const obrazUrl = new URL(obraz, Astro.site).href;
       Przejdź do treści
     </a>
     <Naglowek />
+    <p class="baner-offline" role="status" hidden data-baner-offline>
+      Brak internetu — widzisz wersję strony zapisaną w telefonie.
+    </p>
     <main id="tresc" class="tresc kontener" tabindex="-1">
       <slot />
     </main>
@@ -75,6 +78,27 @@ const obrazUrl = new URL(obraz, Astro.site).href;
     <PasekZakladek />
   </body>
 </html>
+
+<script>
+  // Service worker (E3-2, src/sw.ts) — strona działa bez internetu w zakresie tego, co już oglądano.
+  // Tylko w zbudowanej stronie (w `astro dev` service worker przeszkadzałby w odświeżaniu).
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      void navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    });
+  }
+
+  // Baner „Brak internetu” — strona pochodzi wtedy z pamięci telefonu i może być nieaktualna.
+  const baner = document.querySelector<HTMLElement>('[data-baner-offline]');
+  if (baner) {
+    const pokaz = () => {
+      baner.hidden = navigator.onLine;
+    };
+    pokaz();
+    window.addEventListener('online', pokaz);
+    window.addEventListener('offline', pokaz);
+  }
+</script>
 
 <style is:global>
   .kontener {
@@ -95,6 +119,16 @@ const obrazUrl = new URL(obraz, Astro.site).href;
   /* Miejsce na dolny pasek zakładek na telefonie */
   body {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  .baner-offline {
+    margin: 0;
+    padding: var(--odstep-2) var(--odstep-4);
+    background: var(--kolor-tekst);
+    color: var(--kolor-tlo);
+    font-size: var(--tekst-drobny);
+    font-weight: 600;
+    text-align: center;
   }
 
   .przejdz-do-tresci {
