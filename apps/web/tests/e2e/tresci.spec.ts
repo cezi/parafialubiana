@@ -228,6 +228,30 @@ test('biuletyn: numery, strona numeru do czytania, PDF do pobrania; karta na str
   );
 });
 
+test('biuletyn: w aplikacji na iPhonie „Pobierz PDF” otwiera okno udostępniania, nie PDF', async ({
+  page,
+}) => {
+  // iOS w aplikacji z ekranu głównego ignoruje download/attachment — PDF otwierał się bez możliwości powrotu.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true });
+    Object.defineProperty(navigator, 'canShare', { value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      value: async (dane: ShareData) => {
+        const plik = dane.files?.[0];
+        (window as unknown as { udostepnione: string }).udostepnione =
+          `${plik?.name} ${plik?.type} ${plik?.size}`;
+      },
+    });
+  });
+  await page.goto('/biuletyn/2026-11-20-nr-2/');
+  const adres = page.url();
+  await page.getByRole('link', { name: /Pobierz PDF/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { udostepnione?: string }).udostepnione))
+    .toMatch(/^Lubiano-nr-2\.pdf application\/pdf [1-9]\d+$/);
+  expect(page.url()).toBe(adres);
+});
+
 test('duszpasterstwo: wyróżniona grupa i lista grup', async ({ page }) => {
   await page.goto('/duszpasterstwo/');
   await expect(page.getByRole('heading', { level: 1, name: 'Duszpasterstwo i grupy' })).toBeVisible();
