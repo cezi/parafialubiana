@@ -7,3 +7,6 @@ package-lock.json
 
 # Treści z panelu (Sveltia zapisuje własnym formatem) — poprawność sprawdzają schematy, nie formatowanie
 src/content/
+
+# Generowane przez scripts/biuletyn-automat.py
+src/data/biuletyn/

@@ -27,6 +27,11 @@
   ! Content-Type
   Content-Type: application/manifest+json; charset=utf-8
 
+# PDF biuletynu tylko do pobrania — czyta się go na stronie numeru (/biuletyn/<id>/). Otwarty w zainstalowanej
+# aplikacji (iPhone) zajmował cały ekran bez możliwości powrotu.
+/uploads/biuletyn/*.pdf
+  Content-Disposition: attachment
+
 # Panel treści (Sveltia CMS) — własna CSP: GitHub API i Worker logowania (Additions, https + wss).
 # „! Content-Security-Policy” usuwa ogólną politykę z „/*” (dwie polityki naraz by się sumowały).
 # 'unsafe-inline' w style-src — wymaga go interfejs Sveltii; 'wasm-unsafe-eval' — konwersja zdjęć do WebP w Safari.
