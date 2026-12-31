@@ -35,7 +35,11 @@ const STRONY_NA_START = [
   '/kancelaria-parafialna/',
 ];
 
-self.skipWaiting();
+// Nowa wersja nie włącza się sama (E3-4): czeka, a strona pokazuje „Dostępna nowa wersja — Odśwież”
+// (src/lib/aktualizacje.ts). Kliknięcie wysyła SKIP_WAITING. Bez kliknięcia — przy następnym otwarciu aplikacji.
+self.addEventListener('message', (zdarzenie) => {
+  if ((zdarzenie.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
+});
 clientsClaim();
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);

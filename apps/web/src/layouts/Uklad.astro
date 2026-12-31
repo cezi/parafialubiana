@@ -76,22 +76,27 @@ const obrazUrl = new URL(obraz, Astro.site).href;
     </main>
     <Stopka />
     <PasekZakladek />
+    <div class="aktualizacja" role="status" hidden data-aktualizacja>
+      <p data-aktualizacja-tekst>Dostępna nowa wersja strony.</p>
+      <button type="button" class="aktualizacja__odswiez" data-aktualizacja-odswiez>
+        Odśwież
+      </button>
+      <button type="button" class="aktualizacja__zamknij" aria-label="Zamknij" data-aktualizacja-zamknij>
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
   </body>
 </html>
 
 <script>
+  import { podlaczAktualizacje } from '../lib/aktualizacje';
   import { podlaczInstalacje } from '../lib/instalacja';
 
   // Instalacja aplikacji (E3-3): baner na stronie startowej, blok w stopce, przyciski „Zainstaluj”.
   podlaczInstalacje();
 
-  // Service worker (E3-2, src/sw.ts) — strona działa bez internetu w zakresie tego, co już oglądano.
-  // Tylko w zbudowanej stronie (w `astro dev` service worker przeszkadzałby w odświeżaniu).
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      void navigator.serviceWorker.register('/sw.js', { scope: '/' });
-    });
-  }
+  // Service worker (E3-2, src/sw.ts; tylko w zbudowanej stronie) i komunikat o nowej wersji (E3-4).
+  podlaczAktualizacje();
 
   // Baner „Brak internetu” — strona pochodzi wtedy z pamięci telefonu i może być nieaktualna.
   const baner = document.querySelector<HTMLElement>('[data-baner-offline]');
@@ -124,6 +129,72 @@ const obrazUrl = new URL(obraz, Astro.site).href;
   /* Miejsce na dolny pasek zakładek na telefonie */
   body {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  /* Komunikat o nowej wersji (E3-4): nad dolnym paskiem zakładek na telefonie, w rogu na komputerze. */
+  .aktualizacja:not([hidden]) {
+    position: fixed;
+    right: var(--odstep-3);
+    bottom: calc(4.5rem + env(safe-area-inset-bottom) + var(--odstep-3));
+    left: var(--odstep-3);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: var(--odstep-2);
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: var(--odstep-2) var(--odstep-1) var(--odstep-2) var(--odstep-4);
+    border-radius: 18px;
+    background: var(--kolor-tekst);
+    color: var(--kolor-tlo);
+    box-shadow: var(--cien-wysoki);
+  }
+
+  .aktualizacja p {
+    flex: 1;
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    line-height: 1.35;
+  }
+
+  .aktualizacja__odswiez {
+    min-height: 44px;
+    padding: 0 var(--odstep-4);
+    border: 0;
+    border-radius: var(--promien-pigulka);
+    background: var(--kolor-tlo);
+    color: var(--kolor-tekst);
+    font: inherit;
+    font-size: var(--tekst-drobny);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .aktualizacja__odswiez:hover {
+    color: var(--kolor-akcent);
+  }
+
+  .aktualizacja__zamknij {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  @media (min-width: 60rem) {
+    .aktualizacja:not([hidden]) {
+      bottom: var(--odstep-4);
+      left: auto;
+      right: var(--odstep-4);
+    }
   }
 
   .baner-offline {

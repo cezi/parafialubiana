@@ -69,7 +69,7 @@ Ostatnia aktualizacja: 2026-11-19 · Synchronizacja: `node scripts/backlog-sync.
 | E3-1 | Manifest i ikony | pwa | done | #36 |
 | E3-2 | Service worker i offline | pwa | done | #37 |
 | E3-3 | Baner instalacji + instrukcja iOS | pwa | done | #38 |
-| E3-4 | Aktualizacje service workera | pwa | todo | #39 |
+| E3-4 | Aktualizacje service workera | pwa | done | #39 |
 | E3-5 | Sveltia CMS 5.22.0 (2026-12-28, PR #105) — sprawdzona: zapis wpisu, WebP ≤ 1600 px bez metadanych, zdjęcia Kroniki w /uploads/kronika/ (po #107 i przeładowaniu panelu); alerty domutils #8–#13 odrzucone jako tolerable risk | cms | done | #103 |
 
 ## Etap 4 — Web Push

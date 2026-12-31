@@ -1,6 +1,8 @@
 // PWA (E3-1): manifest, ikony, znaczniki w <head>. Instalacja: Android/Chrome, Edge, iOS „Do ekranu początkowego”.
 // E3-2: service worker — precache bez panelu, strony offline, strona /offline/.
 // E3-3: baner instalacji (iPhone: instrukcja; Android: okienko przeglądarki), blok w stopce, /aplikacja/.
+// E3-4: komunikat o nowej wersji (czekający service worker) i o starej treści po długim czasie w tle.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { devices, expect, test } from '@playwright/test';
 
 /** Wymiary obrazu PNG z nagłówka IHDR. */
@@ -178,4 +180,56 @@ test('instalacja: w zainstalowanej aplikacji bez banera i bloku w stopce', async
   await page.goto('/aplikacja/');
   await expect(page.getByText('Aplikacja jest zainstalowana na tym urządzeniu.')).toBeVisible();
   await ctx.close();
+});
+
+test('aktualizacja: nowa wersja czeka na „Odśwież”, potem przejmuje stronę', async ({ page }, info) => {
+  // Zmienia plik dist/sw.js — tylko w jednym projekcie, żeby dwa procesy nie podmieniały go naraz.
+  test.skip(info.project.name !== 'komputer', 'podmiana dist/sw.js — jeden projekt');
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const pasek = page.locator('[data-aktualizacja]');
+  await expect(pasek).toBeHidden();
+
+  // „Nowe wdrożenie”: inny /sw.js (jeden znak w rewizji — ta sama długość, serwer podglądu pamięta rozmiary plików)
+  const plik = 'dist/sw.js';
+  const oryginal = readFileSync(plik, 'utf8');
+  const zmieniony = oryginal.replace(/revision:[`"']([0-9a-f])/, (_, z: string) =>
+    _.replace(z, z === '0' ? '1' : '0'),
+  );
+  expect(zmieniony).not.toBe(oryginal);
+  writeFileSync(plik, zmieniony);
+  try {
+    await page.evaluate(async () => {
+      await (await navigator.serviceWorker.getRegistration())?.update();
+    });
+    await expect(pasek).toBeVisible();
+    await expect(pasek).toContainText('Dostępna nowa wersja strony.');
+    // Nowa wersja czeka — nie włączyła się sama
+    expect(
+      await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting),
+    ).toBe(true);
+    await Promise.all([page.waitForEvent('load'), pasek.getByRole('button', { name: 'Odśwież' }).click()]);
+    await expect
+      .poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting))
+      .toBe(false);
+    await expect(pasek).toBeHidden();
+  } finally {
+    writeFileSync(plik, oryginal);
+  }
+});
+
+test('aktualizacja: po kilku godzinach w tle — propozycja odświeżenia', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/ogloszenia/');
+  const pasek = page.locator('[data-aktualizacja]');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(pasek).toBeHidden();
+  await page.clock.fastForward('07:00:00');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(pasek).toContainText('Treść strony mogła się zmienić.');
+  await pasek.getByRole('button', { name: 'Zamknij' }).click();
+  await expect(pasek).toBeHidden();
 });
