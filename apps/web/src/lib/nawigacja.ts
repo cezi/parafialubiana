@@ -57,6 +57,7 @@ export const DZIAL_PARAFIA: Pozycja[] = [
   },
   { etykieta: 'Kronika parafii', href: '/kronika/', opis: 'Z życia parafii' },
   { etykieta: 'Biuletyn „Lubianô”', href: '/biuletyn/', opis: 'Parafialne pismo — numery do pobrania' },
+  { etykieta: 'Aplikacja parafii', href: '/aplikacja/', opis: 'Jak dodać stronę parafii do ekranu telefonu' },
   { etykieta: 'Nekrologi', href: '/nekrologi/', opis: 'Zmarli parafianie, terminy pogrzebów' },
   { etykieta: 'Nasz Cmentarz', href: '/cmentarz/', opis: 'Wyszukiwarka grobów, regulamin' },
   { ...OCHRONA_DZIECI, opis: 'Osoba zaufana, telefony zaufania, dokumenty' },

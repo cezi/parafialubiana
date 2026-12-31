@@ -1,6 +1,7 @@
 // PWA (E3-1): manifest, ikony, znaczniki w <head>. Instalacja: Android/Chrome, Edge, iOS „Do ekranu początkowego”.
 // E3-2: service worker — precache bez panelu, strony offline, strona /offline/.
-import { expect, test } from '@playwright/test';
+// E3-3: baner instalacji (iPhone: instrukcja; Android: okienko przeglądarki), blok w stopce, /aplikacja/.
+import { devices, expect, test } from '@playwright/test';
 
 /** Wymiary obrazu PNG z nagłówka IHDR. */
 const wymiaryPng = (b: Buffer) => ({ szer: b.readUInt32BE(16), wys: b.readUInt32BE(20) });
@@ -113,4 +114,68 @@ test('offline: zapisane strony działają z banerem, niezapisane → strona /off
   await expect(page.getByRole('heading', { level: 1, name: 'Brak połączenia z internetem' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Ogłoszenia/ }).last()).toBeVisible();
   await context.setOffline(false);
+});
+
+test('instalacja: iPhone — baner prowadzi do instrukcji, „×” ukrywa go na stałe', async ({
+  browser,
+  baseURL,
+}) => {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], baseURL: baseURL! });
+  // Chromium (udający iPhone'a) sam zgłasza „beforeinstallprompt” — prawdziwy iPhone nie; blokujemy jak na iOS.
+  await ctx.addInitScript(() =>
+    window.addEventListener('beforeinstallprompt', (z) => z.stopImmediatePropagation(), true),
+  );
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const baner = page.locator('[data-instalacja-baner]');
+  await expect(baner).toBeVisible();
+  await baner.getByRole('link', { name: 'Zainstaluj' }).click();
+  await expect(page).toHaveURL(/\/aplikacja\/#iphone$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Aplikacja parafii' })).toBeVisible();
+  // Rozwinięta tylko instrukcja dla iPhone'a
+  await expect(page.locator('details[open]')).toHaveCount(1);
+  await expect(page.locator('details[open]')).toHaveAttribute('id', 'iphone');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await expect(baner).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Stały porządek Mszy' })).toBeVisible();
+  await expect(baner).toBeHidden();
+  await ctx.close();
+});
+
+test('instalacja: Android — „Zainstaluj” otwiera okienko przeglądarki', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], baseURL: baseURL! });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Stały porządek Mszy' })).toBeVisible();
+  await page.evaluate(() => {
+    const z = new Event('beforeinstallprompt', { cancelable: true }) as Event & Record<string, unknown>;
+    z['prompt'] = async () => {
+      (window as unknown as { okienko: boolean }).okienko = true;
+    };
+    z['userChoice'] = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(z);
+  });
+  const baner = page.locator('[data-instalacja-baner]');
+  await expect(baner).toBeVisible();
+  await baner.getByRole('link', { name: 'Zainstaluj' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { okienko?: boolean }).okienko))
+    .toBe(true);
+  await expect(page).toHaveURL(/\/$/);
+  await ctx.close();
+});
+
+test('instalacja: w zainstalowanej aplikacji bez banera i bloku w stopce', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], baseURL: baseURL! });
+  await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Stały porządek Mszy' })).toBeVisible();
+  await expect(page.locator('[data-instalacja-baner]')).toBeHidden();
+  await expect(page.locator('[data-instalacja-blok]')).toBeHidden();
+  await page.goto('/aplikacja/');
+  await expect(page.getByText('Aplikacja jest zainstalowana na tym urządzeniu.')).toBeVisible();
+  await ctx.close();
 });

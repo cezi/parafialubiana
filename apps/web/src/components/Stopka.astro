@@ -39,6 +39,14 @@ const rok = new Date().getFullYear();
       </p>
     </div>
 
+    <div class="stopka__kolumna" data-instalacja-blok>
+      <p class="stopka__tytul">Aplikacja parafii</p>
+      <p>Ogłoszenia, intencje i Msze na ekranie telefonu — działa też bez internetu.</p>
+      <a href="/aplikacja/" class="stopka__instaluj" data-instaluj>
+        Zainstaluj aplikację
+      </a>
+    </div>
+
     <nav class="stopka__kolumna" aria-label="Stopka">
       <ul class="stopka__linki">
         {STOPKA_LINKI.map((l) => (
@@ -68,6 +76,24 @@ const rok = new Date().getFullYear();
     display: grid;
     gap: var(--odstep-5);
     grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  }
+
+  .stopka__instaluj {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--odstep-2);
+    padding: 0 var(--odstep-4);
+    border-radius: var(--promien-pigulka);
+    background: var(--kolor-tekst);
+    color: var(--kolor-tlo);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .stopka__instaluj:hover {
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
   }
 
   .stopka__tytul {

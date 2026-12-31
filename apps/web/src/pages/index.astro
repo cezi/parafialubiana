@@ -39,6 +39,17 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
     {parafia.nazwa} w {parafia.miejscowosc_miejscownik}
   </h1>
 
+  <!-- E3-3: baner instalacji (telefon; pokazuje go src/lib/instalacja.ts, gdy instalacja jest możliwa) -->
+  <div class="baner-instalacji" hidden data-instalacja-baner>
+    <p>Dodaj parafię do ekranu telefonu</p>
+    <a href="/aplikacja/#iphone" class="baner-instalacji__zainstaluj" data-instaluj>
+      Zainstaluj
+    </a>
+    <button type="button" class="baner-instalacji__zamknij" aria-label="Zamknij" data-instalacja-zamknij>
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+
   <div class="siatka">
     <div class="kolumna">
       <NajblizszaMsza msze={nadchodzace} />
@@ -179,6 +190,63 @@ const godz = (lista: string[]) => lista.map((g) => g.replace(/^0/, '')).join(', 
 </Uklad>
 
 <style>
+  .baner-instalacji:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--odstep-2);
+    margin-bottom: var(--odstep-4);
+    padding: var(--odstep-2) var(--odstep-1) var(--odstep-2) var(--odstep-4);
+    border-radius: 18px;
+    background: var(--kolor-tekst);
+    color: var(--kolor-tlo);
+  }
+
+  .baner-instalacji p {
+    flex: 1;
+    margin: 0;
+    font-size: var(--tekst-drobny);
+    line-height: 1.35;
+  }
+
+  .baner-instalacji__zainstaluj {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--odstep-4);
+    border-radius: var(--promien-pigulka);
+    background: var(--kolor-tlo);
+    color: var(--kolor-tekst);
+    font-size: var(--tekst-drobny);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .baner-instalacji__zainstaluj:hover {
+    color: var(--kolor-akcent);
+  }
+
+  .baner-instalacji__zamknij {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Baner tylko na telefonie (prototyp); na komputerze — blok „Aplikacja parafii” w stopce. */
+  @media (min-width: 60rem) {
+    .baner-instalacji:not([hidden]) {
+      display: none;
+    }
+  }
+
   .biuletyn {
     display: flex;
     gap: var(--odstep-3);
