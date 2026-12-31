@@ -155,7 +155,7 @@ Szacunek pracy: ~23–28 dni roboczych łącznie z testami i szkoleniem; bufor n
 | E3-1 | Manifest, ikony (maskable, Apple touch), kolory, `scope`, `start_url`, skróty (Ogłoszenia, Intencje) | instalacja Android/Chrome, Edge desktop, iOS „Do ekranu początkowego” |
 | E3-2 | Service worker (`src/sw.ts`): precache powłoki (CSS/JS/fonty łacińskie używane przez publiczne strony, ok. 330 KB), **wszystkie strony network-first** (świeże „dziś”, najbliższa Msza — stale-while-revalidate pokazywałby wczorajsze), od razu zapisane: start, ogłoszenia, intencje, nabożeństwa, kancelaria; zdjęcia stale-while-revalidate; strona `/offline/` z listą zapisanych stron; baner „Brak internetu”; **bez plików panelu `/admin/`** (ok. 24 MB fragmentów Sveltii) w precache; PDF-y zawsze z sieci | ostatnio oglądane ogłoszenia i intencje dostępne offline |
 | E3-3 | Baner instalacji (Chrome `beforeinstallprompt`) + instrukcja dla iOS; nie natrętny (zamykany, pamiętany) — zrobione: baner na stronie startowej (telefon, „×” ukrywa na 90 dni), blok „Aplikacja parafii” w stopce, strona **`/aplikacja/`** z instrukcją iPhone/Android/komputer (adres do ogłoszeń; zamiast okienka z prototypu) | zgodne z prototypem |
-| E3-4 | Aktualizacje SW: komunikat „Dostępna nowa wersja” | brak „zawieszonych” starych wersji |
+| E3-4 | Aktualizacje SW: komunikat „Dostępna nowa wersja” — zrobione: nowy service worker czeka (bez samoczynnego `skipWaiting`), pasek „Odśwież” → `SKIP_WAITING` → przeładowanie; sprawdzanie aktualizacji po powrocie z tła (co ≥ 1 h); po > 6 h w tle „Treść strony mogła się zmienić — Odśwież” | brak „zawieszonych” starych wersji |
 
 ### Etap 4 — Web Push (5–6 dni)
 
