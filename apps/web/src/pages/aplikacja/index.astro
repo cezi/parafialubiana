@@ -1,0 +1,190 @@
+---
+// Aplikacja parafii (E3-3): jak dodać stronę do ekranu telefonu — iPhone, Android, komputer.
+// Adres do podania w ogłoszeniach: parafialubiana.pl/aplikacja. Z JS: rozwinięta tylko instrukcja dla
+// tego urządzenia, przycisk „Zainstaluj teraz” (gdy przeglądarka sama oferuje instalację), stan „zainstalowana”.
+import Ikona from '../../components/Ikona.astro';
+import Kicker from '../../components/Kicker.astro';
+import Uklad from '../../layouts/Uklad.astro';
+import { PARAFIA_HUB } from '../../lib/nawigacja';
+---
+
+<Uklad
+  tytul="Aplikacja parafii"
+  opis="Jak dodać stronę parafii w Łubianie do ekranu telefonu: iPhone, Android i komputer. Ogłoszenia, intencje i Msze pod ręką — także bez internetu."
+>
+  <Kicker href={PARAFIA_HUB.href}>Parafia</Kicker>
+  <h1>Aplikacja parafii</h1>
+  <p class="wstep">
+    Stronę parafii można dodać do ekranu telefonu — otwiera się wtedy jednym dotknięciem, jak zwykła
+    aplikacja. Nie trzeba niczego pobierać ze sklepu ani zakładać konta.
+  </p>
+
+  <p class="gotowe" role="status" hidden data-instalacja-gotowe>
+    ✓ Aplikacja jest zainstalowana na tym urządzeniu.
+  </p>
+
+  <button type="button" class="zainstaluj" hidden data-instaluj-teraz>
+    Zainstaluj teraz
+  </button>
+
+  <ul class="korzysci">
+    <li>ogłoszenia, intencje i godziny Mszy zawsze pod ręką,</li>
+    <li>ostatnio oglądane strony działają także bez internetu,</li>
+    <li>zawsze aktualna treść — aplikacja odświeża się sama.</li>
+  </ul>
+
+  <div class="instrukcje">
+    <details id="iphone" open data-platforma="iphone">
+      <summary>iPhone i iPad</summary>
+      <ol>
+        <li>Otwórz tę stronę w przeglądarce (Safari, Chrome lub Edge).</li>
+        <li>
+          Stuknij <strong>Udostępnij</strong>
+          <span class="ikona">
+            <Ikona nazwa="udostepnij" rozmiar={20} />
+          </span>
+          . W Safari ten przycisk bywa schowany pod <strong>„⋯”</strong> na dole ekranu.
+        </li>
+        <li>
+          Przewiń listę w dół i wybierz <strong>Do ekranu początkowego</strong>
+          <span class="ikona">
+            <Ikona nazwa="dodaj" rozmiar={20} />
+          </span>
+          .
+        </li>
+        <li>
+          Zostaw włączone „Otwórz jako aplikację internetową” i stuknij <strong>Dodaj</strong>.
+        </li>
+        <li>Na ekranie pojawi się ikona z kościołem — „Parafia Łubiana”.</li>
+      </ol>
+    </details>
+
+    <details id="android" open data-platforma="android">
+      <summary>Telefon z Androidem</summary>
+      <ol>
+        <li>
+          Otwórz tę stronę w przeglądarce Chrome. Jeśli na dole pojawi się przycisk{' '}
+          <strong>Zainstaluj</strong> — stuknij go.
+        </li>
+        <li>
+          W przeciwnym razie stuknij menu{' '}
+          <span class="ikona">
+            <Ikona nazwa="menu-kropki" rozmiar={20} />
+          </span>
+          (trzy kropki w prawym górnym rogu) i wybierz <strong>Zainstaluj aplikację</strong> albo
+          <strong>Dodaj do ekranu głównego</strong>.
+        </li>
+        <li>
+          Potwierdź <strong>Zainstaluj</strong>. Ikona pojawi się na ekranie telefonu.
+        </li>
+      </ol>
+      <p class="uwaga">
+        Samsung Internet: menu (trzy kreski na dole) → <strong>Dodaj stronę do</strong> →
+        <strong>Ekran startowy</strong>.
+      </p>
+    </details>
+
+    <details id="komputer" open data-platforma="komputer">
+      <summary>Komputer</summary>
+      <ol>
+        <li>
+          W Chrome lub Edge kliknij ikonę instalacji po prawej stronie paska adresu albo menu przeglądarki →
+          <strong>Zainstaluj stronę jako aplikację</strong>.
+        </li>
+        <li>Aplikacja otworzy się w osobnym oknie i pojawi się w menu Start.</li>
+      </ol>
+    </details>
+  </div>
+
+  <h2>Jak usunąć aplikację?</h2>
+  <p>
+    Przytrzymaj ikonę na ekranie telefonu i wybierz <strong>Usuń</strong> (iPhone: „Usuń aplikację” → „Usuń z
+    ekranu początkowego”). Strona parafii nadal będzie dostępna w przeglądarce.
+  </p>
+</Uklad>
+
+<script>
+  import { platforma } from '../../lib/instalacja';
+
+  // Rozwinięta tylko instrukcja dla tego urządzenia (pozostałe zwinięte, na wierzchu ta właściwa).
+  const moja = platforma();
+  const instrukcje = document.querySelector('.instrukcje');
+  for (const d of document.querySelectorAll<HTMLDetailsElement>('details[data-platforma]')) {
+    d.open = d.dataset['platforma'] === moja;
+    if (d.open) instrukcje?.prepend(d);
+  }
+</script>
+
+<style>
+  .wstep {
+    max-width: 44rem;
+    font-size: var(--tekst-tresc);
+  }
+
+  .gotowe {
+    font-weight: 600;
+    color: var(--kolor-sukces);
+  }
+
+  .zainstaluj:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--odstep-5);
+    border: 0;
+    border-radius: var(--promien-pigulka);
+    background: var(--kolor-akcent);
+    color: var(--kolor-na-akcencie);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .korzysci {
+    max-width: 44rem;
+    margin: var(--odstep-4) 0;
+    padding-left: 1.2em;
+  }
+
+  .instrukcje {
+    display: grid;
+    gap: var(--odstep-3);
+    max-width: 44rem;
+    margin-bottom: var(--odstep-6);
+  }
+
+  .instrukcje details {
+    padding: var(--odstep-3) var(--odstep-4);
+    border: 1px solid var(--kolor-linia);
+    border-radius: var(--promien-maly);
+    background: var(--kolor-powierzchnia);
+  }
+
+  .instrukcje summary {
+    padding-block: var(--odstep-2); /* cel dotyku ≥ 44 px; bez display:flex — zostaje znacznik ▸ */
+    font-weight: 600;
+    font-size: var(--tekst-tresc);
+    cursor: pointer;
+  }
+
+  .instrukcje ol {
+    margin: var(--odstep-2) 0 0;
+    padding-left: 1.4em;
+  }
+
+  .instrukcje li + li {
+    margin-top: var(--odstep-2);
+  }
+
+  .ikona {
+    display: inline-flex;
+    vertical-align: -0.25em;
+    color: var(--kolor-akcent);
+  }
+
+  .uwaga {
+    margin: var(--odstep-3) 0 0;
+    font-size: var(--tekst-drobny);
+    color: var(--kolor-tekst-drugorzedny);
+  }
+</style>

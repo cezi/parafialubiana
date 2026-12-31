@@ -271,6 +271,7 @@ for (const adres of [
   '/biuletyn/',
   '/biuletyn/2026-11-20-nr-2/',
   '/offline/',
+  '/aplikacja/',
   '/cmentarz/',
   '/ochrona-dzieci-i-mlodziezy/',
   '/polityka-prywatnosci/',

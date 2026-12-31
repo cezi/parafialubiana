@@ -80,6 +80,11 @@ const obrazUrl = new URL(obraz, Astro.site).href;
 </html>
 
 <script>
+  import { podlaczInstalacje } from '../lib/instalacja';
+
+  // Instalacja aplikacji (E3-3): baner na stronie startowej, blok w stopce, przyciski „Zainstaluj”.
+  podlaczInstalacje();
+
   // Service worker (E3-2, src/sw.ts) — strona działa bez internetu w zakresie tego, co już oglądano.
   // Tylko w zbudowanej stronie (w `astro dev` service worker przeszkadzałby w odświeżaniu).
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
